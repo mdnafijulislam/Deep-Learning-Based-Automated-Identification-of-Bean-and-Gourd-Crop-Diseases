@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Model Performance</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="brand">
+        <span class="brand-icon">🌿</span>
+        <span>AgroVision</span>
+    </div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('index') }}">Predict</a>
+        <a href="{{ url_for('performance') }}" class="active">Performance</a>
+        <a href="{{ url_for('about') }}">About</a>
+    </div>
+</nav>
+
+<main class="page-container">
+    <section class="page-title">
+        <div class="badge">Research Evaluation</div>
+        <h1>Model Performance Summary</h1>
+        <p>
+            This page presents the experimental performance of the deployed EfficientNetB0 model.
+        </p>
+    </section>
+
+    <section class="metric-grid">
+        <div class="metric-card">
+            <span>Model</span>
+            <strong>{{ model_info.model_name }}</strong>
+        </div>
+
+        <div class="metric-card">
+            <span>Input Size</span>
+            <strong>{{ model_info.input_size }}</strong>
+        </div>
+
+        <div class="metric-card">
+            <span>Classes</span>
+            <strong>{{ model_info.classes }}</strong>
+        </div>
+
+        <div class="metric-card">
+            <span>Test Accuracy</span>
+            <strong>{{ model_info.test_accuracy }}</strong>
+        </div>
+
+        <div class="metric-card">
+            <span>Reliable Threshold</span>
+            <strong>{{ model_info.threshold }}</strong>
+        </div>
+
+        <div class="metric-card">
+            <span>Unsupported Limit</span>
+            <strong>&lt; {{ model_info.unsupported_limit }}</strong>
+        </div>
+    </section>
+
+    <section class="figures-section">
+        {% if figures %}
+            {% for fig in figures %}
+                <div class="figure-card">
+                    <div>
+                        <h2>{{ fig.title }}</h2>
+                        <p>{{ fig.description }}</p>
+                    </div>
+
+                    <img src="{{ fig.image_url }}" alt="{{ fig.title }}">
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="missing-box">
+                Performance figures are not available yet. Add confusion_matrix.png,
+                roc_auc_curve.png, or training_curve.png inside static/results/.
+            </div>
+        {% endif %}
+    </section>
+</main>
+
+</body>
+</html>

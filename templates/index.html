@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bean & Gourd Disease Detection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="brand">
+        <span class="brand-icon">🌿</span>
+        <span>AgroVision</span>
+    </div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('index') }}" class="active">Predict</a>
+        <a href="{{ url_for('performance') }}">Performance</a>
+        <a href="{{ url_for('about') }}">About</a>
+    </div>
+</nav>
+
+<main class="hero-section">
+    <section class="hero-content">
+        <div class="badge">EfficientNetB0 Powered Diagnosis</div>
+
+        <h1>Bean & Gourd Crop Disease Detection System</h1>
+
+        <p>
+            Upload a bean or gourd leaf image and the system will predict the disease class,
+            confidence score, and Grad-CAM visualization for model interpretability.
+        </p>
+
+        <div class="hero-stats">
+            <div>
+                <strong>10</strong>
+                <span>Classes</span>
+            </div>
+            <div>
+                <strong>224×224</strong>
+                <span>Input Size</span>
+            </div>
+            <div>
+                <strong>99.67%</strong>
+                <span>Test Accuracy</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="upload-card">
+        <h2>Upload Leaf Image</h2>
+        <p class="small-text">Supported formats: JPG, JPEG, PNG</p>
+
+        {% if error %}
+            <div class="error-box">{{ error }}</div>
+        {% endif %}
+
+        <form action="{{ url_for('predict') }}" method="POST" enctype="multipart/form-data">
+            <label for="leafImage" class="drop-zone" id="dropZone">
+                <input type="file" id="leafImage" name="image" accept="image/*" required>
+                <div class="drop-content">
+                    <div class="upload-icon">📷</div>
+                    <h3>Choose or drag leaf image</h3>
+                    <p>Upload a clear bean or gourd leaf image</p>
+                </div>
+            </label>
+
+            <div class="preview-box" id="previewBox">
+                <img id="previewImage" alt="Selected image preview">
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Analyze Disease
+            </button>
+        </form>
+    </section>
+</main>
+
+<section class="classes-section">
+    <h2>Supported Disease and Healthy Classes</h2>
+
+    <div class="class-grid">
+        {% for class_name in classes %}
+            <div class="class-pill">{{ class_name }}</div>
+        {% endfor %}
+    </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

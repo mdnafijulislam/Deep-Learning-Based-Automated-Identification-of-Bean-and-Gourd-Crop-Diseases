@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediction Result</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="brand">
+        <span class="brand-icon">🌿</span>
+        <span>AgroVision</span>
+    </div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('index') }}">Predict</a>
+        <a href="{{ url_for('performance') }}">Performance</a>
+        <a href="{{ url_for('about') }}">About</a>
+    </div>
+</nav>
+
+<main class="result-page">
+    <section class="result-header">
+        <div class="badge">Prediction Completed</div>
+        <h1>Analysis Result</h1>
+        <p>
+            The uploaded image was analyzed using the trained EfficientNetB0 model.
+        </p>
+    </section>
+
+    <section class="result-layout">
+        <div class="image-panel">
+            <h2>Uploaded Image</h2>
+            <img src="{{ uploaded_image }}" alt="Uploaded leaf image">
+        </div>
+
+        <div class="image-panel">
+            <h2>Grad-CAM Visualization</h2>
+
+            {% if gradcam_image %}
+                <img src="{{ gradcam_image }}" alt="Grad-CAM visualization">
+            {% else %}
+                <div class="missing-box">
+                    Grad-CAM could not be generated for this image.
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="prediction-card status-{{ status_type }}">
+        <div class="status-label">{{ status_title }}</div>
+
+        <h2>{{ final_prediction }}</h2>
+
+        <div class="confidence-wrap">
+            <div class="confidence-top">
+                <span>Confidence Score</span>
+                <strong>{{ confidence }}%</strong>
+            </div>
+
+            <div class="confidence-bar">
+                <div class="confidence-fill" style="width: {{ confidence }}%;"></div>
+            </div>
+        </div>
+
+        <p class="result-message">{{ message }}</p>
+
+        <div class="result-details">
+            <div>
+                <span>Raw model prediction</span>
+                <strong>{{ raw_prediction }}</strong>
+            </div>
+
+            <div>
+                <span>Top-2 confidence gap</span>
+                <strong>{{ top_gap }}%</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="top-predictions">
+        <h2>Top 3 Predictions</h2>
+
+        {% for item in top_predictions %}
+            <div class="top-row">
+                <span>{{ loop.index }}. {{ item.display_name }}</span>
+                <strong>{{ item.confidence }}%</strong>
+            </div>
+        {% endfor %}
+    </section>
+
+    <div class="center-actions">
+        <a href="{{ url_for('index') }}" class="primary-btn link-btn">Analyze Another Image</a>
+    </div>
+</main>
+
+</body>
+</html>
