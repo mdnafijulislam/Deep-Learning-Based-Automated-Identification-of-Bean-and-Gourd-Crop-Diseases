@@ -1,0 +1,1 @@
+# Deep-Learning-Based-Automated-Identification-of-Bean-and-Gourd-Crop-Diseases
