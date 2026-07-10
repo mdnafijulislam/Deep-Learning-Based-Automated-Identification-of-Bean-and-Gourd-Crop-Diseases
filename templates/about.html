@@ -28,7 +28,9 @@
         <h1>About the Flask-Based Disease Detection System</h1>
         <p>
             This web system deploys the best-performing EfficientNetB0 model for automated
-            identification of bean and gourd crop diseases.
+            identification of bean and gourd crop diseases. It provides prediction,
+            confidence score, Grad-CAM visualization, disease information, management guidance,
+            and prevention tips.
         </p>
     </section>
 
@@ -38,16 +40,17 @@
             <p>
                 The purpose of this system is to make the trained deep learning model usable
                 through a simple web interface. Users can upload a bean or gourd leaf image
-                and receive disease prediction, confidence score, and Grad-CAM visualization.
+                and receive disease prediction, confidence score, interpretability output,
+                and practical crop guidance.
             </p>
         </div>
 
         <div class="info-card">
             <h2>Deployment Model</h2>
             <p>
-                Although multiple models were evaluated during the research phase, the
-                EfficientNetB0 model was selected for deployment because it achieved the
-                best overall performance.
+                Although multiple models were evaluated during the research phase,
+                EfficientNetB0 was selected for deployment because it achieved the best
+                overall performance in the experiment.
             </p>
         </div>
 
@@ -61,10 +64,11 @@
         </div>
 
         <div class="info-card">
-            <h2>Grad-CAM</h2>
+            <h2>Grad-CAM Interpretability</h2>
             <p>
-                Grad-CAM is used to highlight the important image regions that influenced
-                the model's decision, improving transparency and interpretability.
+                Grad-CAM highlights the important image regions that influenced the model's
+                decision. This improves transparency and helps users understand which leaf
+                areas contributed to the prediction.
             </p>
         </div>
     </section>
@@ -82,8 +86,48 @@
         </div>
     </section>
 
+    <section class="category-section">
+        <h2>Supported Classes by Category</h2>
+
+        <div class="category-grid">
+            {% for group_name, group_classes in class_groups.items() %}
+                <div class="category-card">
+                    <h3>{{ group_name }}</h3>
+
+                    <ul>
+                        {% for class_name in group_classes %}
+                            <li>{{ class_name }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="dual-section">
+        <div class="info-card">
+            <h2>System Limitations</h2>
+
+            <ul class="clean-list">
+                {% for item in limitations %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h2>Future Work</h2>
+
+            <ul class="clean-list">
+                {% for item in future_work %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
     <section class="classes-section inside-page">
-        <h2>Supported Classes</h2>
+        <h2>All Supported Classes</h2>
 
         <div class="class-grid">
             {% for class_name in classes %}

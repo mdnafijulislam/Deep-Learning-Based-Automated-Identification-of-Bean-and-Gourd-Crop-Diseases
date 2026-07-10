@@ -555,3 +555,1089 @@ a {
         justify-content: center;
     }
 }
+/* --------------------------------------------------
+   Upgraded Result Page Features
+-------------------------------------------------- */
+
+.gradcam-note,
+.confidence-explanation,
+.expert-note {
+    margin-top: 16px;
+    padding: 15px 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(70, 224, 135, 0.22);
+    background: rgba(70, 224, 135, 0.08);
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+.confidence-explanation strong,
+.gradcam-note strong,
+.expert-note strong {
+    color: var(--green);
+}
+
+.confidence-explanation p {
+    margin: 8px 0 0;
+}
+
+.plant-status-card,
+.disease-info-card,
+.summary-report-card,
+.category-card {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+    border-radius: 28px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.plant-status-card h2,
+.disease-info-card h2,
+.summary-report-card h2 {
+    margin: 8px 0 8px;
+}
+
+.plant-status-card p,
+.disease-info-card p,
+.summary-report-card p {
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+.mini-label {
+    display: inline-flex;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: var(--green);
+    background: rgba(70, 224, 135, 0.12);
+    border: 1px solid rgba(70, 224, 135, 0.24);
+}
+
+.plant-healthy {
+    border-color: rgba(70, 224, 135, 0.32);
+}
+
+.plant-healthy h2 {
+    color: var(--green);
+}
+
+.plant-disease {
+    border-color: rgba(255, 107, 107, 0.32);
+}
+
+.plant-disease h2 {
+    color: var(--red);
+}
+
+.plant-warning,
+.plant-unsupported {
+    border-color: rgba(255, 209, 102, 0.34);
+}
+
+.plant-warning h2,
+.plant-unsupported h2 {
+    color: var(--yellow);
+}
+
+.section-heading {
+    margin-bottom: 18px;
+}
+
+.info-block {
+    padding: 18px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.16);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+}
+
+.info-block h3 {
+    margin-top: 0;
+    color: var(--green);
+}
+
+.guidance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.guidance-box {
+    padding: 18px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--border);
+}
+
+.guidance-box h3 {
+    margin-top: 0;
+    color: var(--green);
+}
+
+.guidance-box ul,
+.clean-list,
+.category-card ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text-muted);
+    line-height: 1.75;
+}
+
+.guidance-box li,
+.clean-list li,
+.category-card li {
+    margin-bottom: 8px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.summary-item {
+    padding: 15px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.18);
+}
+
+.summary-item span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.summary-item strong {
+    color: var(--text-main);
+}
+
+.top-progress-row {
+    margin-top: 16px;
+    padding: 15px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.18);
+}
+
+.top-progress-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.top-progress-head span {
+    color: var(--text-muted);
+}
+
+.top-progress-head strong {
+    color: var(--green);
+}
+
+.top-progress-bar {
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.top-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--green-dark), var(--green));
+}
+
+.secondary-btn {
+    margin-top: 18px;
+    border: 1px solid rgba(70, 224, 135, 0.32);
+    padding: 15px 20px;
+    border-radius: 18px;
+    color: var(--green);
+    background: rgba(70, 224, 135, 0.10);
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s ease;
+}
+
+.secondary-btn:hover {
+    transform: translateY(-2px);
+    background: rgba(70, 224, 135, 0.16);
+}
+
+.center-actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.category-section {
+    margin-top: 36px;
+}
+
+.category-grid,
+.dual-section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.dual-section {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 34px;
+}
+
+.category-card h3 {
+    color: var(--green);
+    margin-top: 0;
+}
+
+/* Print / PDF view */
+@media print {
+    body {
+        background: white !important;
+        color: #111 !important;
+    }
+
+    .no-print,
+    .navbar,
+    .center-actions {
+        display: none !important;
+    }
+
+    .result-page {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .image-panel,
+    .prediction-card,
+    .plant-status-card,
+    .disease-info-card,
+    .summary-report-card,
+    .top-predictions {
+        box-shadow: none !important;
+        background: white !important;
+        color: #111 !important;
+        border: 1px solid #ccc !important;
+        break-inside: avoid;
+    }
+
+    p,
+    li,
+    span,
+    strong,
+    h1,
+    h2,
+    h3 {
+        color: #111 !important;
+    }
+
+    .badge,
+    .mini-label,
+    .status-label {
+        border: 1px solid #777 !important;
+        color: #111 !important;
+        background: #f2f2f2 !important;
+    }
+}
+
+@media (max-width: 900px) {
+    .guidance-grid,
+    .summary-grid,
+    .category-grid,
+    .dual-section {
+        grid-template-columns: 1fr;
+    }
+
+    .center-actions {
+        flex-direction: column;
+    }
+
+    .secondary-btn,
+    .link-btn {
+        width: 100%;
+    }
+}
+/* --------------------------------------------------
+   Final Compact Print / PDF Report Layout
+   Shows uploaded image + Grad-CAM image in report
+-------------------------------------------------- */
+
+@page {
+    size: A4;
+    margin: 10mm;
+}
+
+@media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        font-size: 11px !important;
+    }
+
+    .no-print,
+    .navbar,
+    .center-actions {
+        display: none !important;
+    }
+
+    .result-page {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .result-header {
+        margin: 0 0 10px 0 !important;
+        padding: 0 !important;
+        text-align: center !important;
+        max-width: 100% !important;
+    }
+
+    .result-header h1 {
+        font-size: 24px !important;
+        margin: 8px 0 !important;
+        color: #111111 !important;
+    }
+
+    .result-header p {
+        font-size: 10px !important;
+        line-height: 1.4 !important;
+        margin: 0 auto 8px !important;
+        max-width: 90% !important;
+        color: #222222 !important;
+    }
+
+    .badge {
+        padding: 5px 9px !important;
+        font-size: 9px !important;
+        border: 1px solid #777777 !important;
+        color: #111111 !important;
+        background: #f3f3f3 !important;
+    }
+
+    .result-layout {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+        margin: 0 0 8px 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .image-panel {
+        padding: 8px !important;
+        border: 1px solid #cccccc !important;
+        border-radius: 8px !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .image-panel h2 {
+        font-size: 13px !important;
+        margin: 0 0 6px 0 !important;
+        color: #111111 !important;
+    }
+
+    .image-panel img {
+        width: 100% !important;
+        height: 190px !important;
+        object-fit: contain !important;
+        border: 1px solid #dddddd !important;
+        border-radius: 6px !important;
+        display: block !important;
+        background: #ffffff !important;
+    }
+
+    .gradcam-note {
+        margin-top: 6px !important;
+        padding: 6px !important;
+        font-size: 9px !important;
+        line-height: 1.35 !important;
+        border: 1px solid #cccccc !important;
+        background: #f8f8f8 !important;
+        color: #222222 !important;
+    }
+
+    .prediction-card,
+    .plant-status-card,
+    .disease-info-card,
+    .summary-report-card,
+    .top-predictions {
+        padding: 10px !important;
+        margin-bottom: 8px !important;
+        border: 1px solid #cccccc !important;
+        border-radius: 8px !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        color: #111111 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .prediction-card h2,
+    .plant-status-card h2,
+    .disease-info-card h2,
+    .summary-report-card h2,
+    .top-predictions h2 {
+        font-size: 16px !important;
+        margin: 5px 0 !important;
+        color: #111111 !important;
+    }
+
+    .status-label,
+    .mini-label {
+        padding: 4px 7px !important;
+        font-size: 9px !important;
+        border: 1px solid #777777 !important;
+        background: #f3f3f3 !important;
+        color: #111111 !important;
+    }
+
+    .confidence-wrap {
+        margin: 6px 0 !important;
+    }
+
+    .confidence-top {
+        margin-bottom: 4px !important;
+        color: #111111 !important;
+    }
+
+    .confidence-bar,
+    .top-progress-bar {
+        height: 8px !important;
+        background: #dddddd !important;
+    }
+
+    .confidence-fill,
+    .top-progress-fill {
+        background: #25a55f !important;
+    }
+
+    .result-message,
+    .confidence-explanation,
+    .expert-note,
+    .info-block,
+    .guidance-box,
+    .summary-item,
+    .top-progress-row {
+        padding: 7px !important;
+        margin-top: 6px !important;
+        border: 1px solid #dddddd !important;
+        border-radius: 6px !important;
+        background: #f9f9f9 !important;
+        color: #222222 !important;
+        font-size: 10px !important;
+        line-height: 1.35 !important;
+    }
+
+    .result-details,
+    .summary-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+        margin-top: 6px !important;
+    }
+
+    .guidance-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr 1fr !important;
+        gap: 6px !important;
+    }
+
+    .guidance-box h3,
+    .info-block h3 {
+        font-size: 12px !important;
+        margin: 0 0 4px 0 !important;
+        color: #111111 !important;
+    }
+
+    .guidance-box ul,
+    .clean-list,
+    .category-card ul {
+        padding-left: 14px !important;
+        margin: 0 !important;
+        color: #222222 !important;
+        line-height: 1.35 !important;
+    }
+
+    .guidance-box li {
+        margin-bottom: 3px !important;
+        font-size: 9.5px !important;
+    }
+
+    .top-progress-row {
+        margin-top: 5px !important;
+    }
+
+    .top-progress-head {
+        margin-bottom: 4px !important;
+        font-size: 10px !important;
+        color: #111111 !important;
+    }
+
+    p,
+    li,
+    span,
+    strong,
+    h1,
+    h2,
+    h3 {
+        color: #111111 !important;
+    }
+}
+/* --------------------------------------------------
+   Bilingual English + Bangla Style
+-------------------------------------------------- */
+
+.bn-text {
+    color: #d5ffe3;
+    font-weight: 500;
+    line-height: 1.7;
+}
+
+.bn-title {
+    margin-top: -8px;
+    color: var(--green);
+    font-size: 30px;
+}
+
+.bn-title-small {
+    margin-top: -6px;
+    color: var(--green);
+    font-size: 24px;
+}
+
+.bn-subtitle {
+    margin-top: -8px;
+    color: var(--green);
+    font-size: 16px;
+}
+
+.guidance-box li {
+    margin-bottom: 14px;
+}
+
+.result-header .bn-text {
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* --------------------------------------------------
+   Final Compact Print / PDF Report Layout
+   Includes uploaded image, Grad-CAM, English + Bangla
+-------------------------------------------------- */
+
+@page {
+    size: A4;
+    margin: 9mm;
+}
+
+@media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        font-size: 10px !important;
+        font-family: Arial, "Noto Sans Bengali", "SolaimanLipi", sans-serif !important;
+    }
+
+    .no-print,
+    .navbar,
+    .center-actions {
+        display: none !important;
+    }
+
+    .result-page {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .result-header {
+        margin: 0 0 8px 0 !important;
+        padding: 0 !important;
+        text-align: center !important;
+        max-width: 100% !important;
+    }
+
+    .result-header h1 {
+        font-size: 22px !important;
+        margin: 6px 0 2px !important;
+        color: #111111 !important;
+    }
+
+    .result-header .bn-title {
+        font-size: 16px !important;
+        margin: 0 0 5px !important;
+        color: #111111 !important;
+    }
+
+    .result-header p {
+        font-size: 9px !important;
+        line-height: 1.35 !important;
+        margin: 0 auto 3px !important;
+        max-width: 94% !important;
+        color: #222222 !important;
+    }
+
+    .badge {
+        padding: 4px 7px !important;
+        font-size: 8px !important;
+        border: 1px solid #777777 !important;
+        color: #111111 !important;
+        background: #f3f3f3 !important;
+    }
+
+    .result-layout {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 7px !important;
+        margin: 0 0 7px 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .image-panel {
+        padding: 7px !important;
+        border: 1px solid #cccccc !important;
+        border-radius: 7px !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .image-panel h2 {
+        font-size: 12px !important;
+        margin: 0 0 2px 0 !important;
+        color: #111111 !important;
+    }
+
+    .image-panel .bn-subtitle {
+        font-size: 10px !important;
+        margin: 0 0 5px 0 !important;
+        color: #111111 !important;
+    }
+
+    .image-panel img {
+        width: 100% !important;
+        height: 175px !important;
+        object-fit: contain !important;
+        border: 1px solid #dddddd !important;
+        border-radius: 5px !important;
+        display: block !important;
+        background: #ffffff !important;
+    }
+
+    .gradcam-note {
+        margin-top: 5px !important;
+        padding: 5px !important;
+        font-size: 8.3px !important;
+        line-height: 1.3 !important;
+        border: 1px solid #cccccc !important;
+        background: #f8f8f8 !important;
+        color: #222222 !important;
+    }
+
+    .prediction-card,
+    .plant-status-card,
+    .disease-info-card,
+    .summary-report-card,
+    .top-predictions {
+        padding: 8px !important;
+        margin-bottom: 6px !important;
+        border: 1px solid #cccccc !important;
+        border-radius: 7px !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        color: #111111 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .prediction-card h2,
+    .plant-status-card h2,
+    .disease-info-card h2,
+    .summary-report-card h2,
+    .top-predictions h2 {
+        font-size: 15px !important;
+        margin: 4px 0 2px !important;
+        color: #111111 !important;
+    }
+
+    .bn-title-small,
+    .top-predictions .bn-subtitle {
+        font-size: 11px !important;
+        margin: 0 0 5px !important;
+        color: #111111 !important;
+    }
+
+    .status-label,
+    .mini-label {
+        padding: 3px 6px !important;
+        font-size: 8px !important;
+        border: 1px solid #777777 !important;
+        background: #f3f3f3 !important;
+        color: #111111 !important;
+    }
+
+    .confidence-wrap {
+        margin: 5px 0 !important;
+    }
+
+    .confidence-top {
+        margin-bottom: 3px !important;
+        color: #111111 !important;
+    }
+
+    .confidence-bar,
+    .top-progress-bar {
+        height: 7px !important;
+        background: #dddddd !important;
+    }
+
+    .confidence-fill,
+    .top-progress-fill {
+        background: #25a55f !important;
+    }
+
+    .result-message,
+    .confidence-explanation,
+    .expert-note,
+    .info-block,
+    .guidance-box,
+    .summary-item,
+    .top-progress-row {
+        padding: 6px !important;
+        margin-top: 5px !important;
+        border: 1px solid #dddddd !important;
+        border-radius: 5px !important;
+        background: #f9f9f9 !important;
+        color: #222222 !important;
+        font-size: 8.8px !important;
+        line-height: 1.32 !important;
+    }
+
+    .result-details,
+    .summary-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 5px !important;
+        margin-top: 5px !important;
+    }
+
+    .guidance-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr 1fr !important;
+        gap: 5px !important;
+    }
+
+    .guidance-box h3,
+    .info-block h3 {
+        font-size: 10.5px !important;
+        margin: 0 0 3px 0 !important;
+        color: #111111 !important;
+    }
+
+    .guidance-box ul {
+        padding-left: 12px !important;
+        margin: 0 !important;
+        color: #222222 !important;
+        line-height: 1.25 !important;
+    }
+
+    .guidance-box li {
+        margin-bottom: 3px !important;
+        font-size: 8.2px !important;
+    }
+
+    .top-progress-row {
+        margin-top: 4px !important;
+    }
+
+    .top-progress-head {
+        margin-bottom: 3px !important;
+        font-size: 8.8px !important;
+        color: #111111 !important;
+    }
+
+    .bn-text {
+        color: #111111 !important;
+        font-weight: 500 !important;
+    }
+
+    p,
+    li,
+    span,
+    strong,
+    h1,
+    h2,
+    h3 {
+        color: #111111 !important;
+    }
+}
+/* --------------------------------------------------
+   Supported class sample cards
+-------------------------------------------------- */
+
+.sample-class-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.sample-class-card {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: 0.2s ease;
+}
+
+.sample-class-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(70, 224, 135, 0.45);
+}
+
+.sample-class-card img {
+    width: 100%;
+    height: 135px;
+    object-fit: cover;
+    display: block;
+    border-bottom: 1px solid var(--border);
+}
+
+.sample-placeholder {
+    width: 100%;
+    height: 135px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    background: rgba(70, 224, 135, 0.08);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 10px;
+}
+
+.sample-placeholder span {
+    font-size: 32px;
+}
+
+.sample-placeholder p {
+    margin: 4px 0 0;
+    font-size: 12px;
+}
+
+.sample-class-content {
+    padding: 14px;
+}
+
+.sample-class-content h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+
+.sample-class-content p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Unsupported guide card */
+.unsupported-guide-card {
+    border: 1px solid rgba(255, 209, 102, 0.34);
+    background: var(--bg-card);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+    border-radius: 28px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.unsupported-guide-card h2 {
+    color: var(--yellow);
+}
+
+.unsupported-guide-card p {
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+@media (max-width: 1100px) {
+    .sample-class-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .sample-class-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Print update for unsupported/sample text */
+@media print {
+    .unsupported-guide-card {
+        padding: 8px !important;
+        margin-bottom: 6px !important;
+        border: 1px solid #cccccc !important;
+        border-radius: 7px !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        color: #111111 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .unsupported-guide-card h2 {
+        font-size: 15px !important;
+        margin: 4px 0 2px !important;
+        color: #111111 !important;
+    }
+
+    .unsupported-guide-card p {
+        font-size: 9px !important;
+        line-height: 1.35 !important;
+        color: #111111 !important;
+    }
+}
+/* --------------------------------------------------
+   Supported class sample cards
+-------------------------------------------------- */
+
+.sample-class-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.sample-class-card {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: 0.2s ease;
+}
+
+.sample-class-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(70, 224, 135, 0.45);
+}
+
+.sample-class-card img {
+    width: 100%;
+    height: 135px;
+    object-fit: cover;
+    display: block;
+    border-bottom: 1px solid var(--border);
+}
+
+.sample-placeholder {
+    width: 100%;
+    height: 135px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    background: rgba(70, 224, 135, 0.08);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 10px;
+}
+
+.sample-placeholder span {
+    font-size: 32px;
+}
+
+.sample-placeholder p {
+    margin: 4px 0 0;
+    font-size: 12px;
+}
+
+.sample-class-content {
+    padding: 14px;
+}
+
+.sample-class-content h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+
+.sample-class-content p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.unsupported-guide-card {
+    border: 1px solid rgba(255, 209, 102, 0.34);
+    background: var(--bg-card);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+    border-radius: 28px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.unsupported-guide-card h2 {
+    color: var(--yellow);
+}
+
+.unsupported-guide-card p {
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+@media (max-width: 1100px) {
+    .sample-class-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .sample-class-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.bilingual-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    line-height: 1.2;
+}
+
+.bilingual-btn span {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.bilingual-btn small {
+    font-size: 14px;
+    font-weight: 700;
+}

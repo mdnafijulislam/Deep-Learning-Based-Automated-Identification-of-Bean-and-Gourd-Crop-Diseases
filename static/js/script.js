@@ -45,3 +45,9 @@ if (dropZone) {
         }
     });
 }
+
+function printResult() {
+    setTimeout(() => {
+        window.print();
+    }, 300);
+}
