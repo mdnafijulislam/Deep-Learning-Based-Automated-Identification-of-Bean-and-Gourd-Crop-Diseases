@@ -4,7 +4,15 @@
     <meta charset="UTF-8">
     <title>About System</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="{{ url_for('manifest') }}">
+<meta name="theme-color" content="#07130d">
 
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AgroVision">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/icons/icon-192.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>

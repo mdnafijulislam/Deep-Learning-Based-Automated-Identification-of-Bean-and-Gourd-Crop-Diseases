@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AgroVision Offline</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #f4fff8;
+            background:
+                radial-gradient(circle at top left, rgba(70, 224, 135, 0.18), transparent 34%),
+                linear-gradient(135deg, #07130d 0%, #0b1d13 45%, #06100b 100%);
+        }
+
+        .card {
+            width: min(92%, 520px);
+            padding: 30px;
+            border-radius: 28px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+        }
+
+        .icon {
+            font-size: 54px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        p {
+            color: #cfe8d7;
+            line-height: 1.7;
+        }
+
+        .bn {
+            color: #d5ffe3;
+            font-weight: 600;
+        }
+
+        button {
+            margin-top: 18px;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 16px;
+            color: #04130a;
+            background: linear-gradient(135deg, #46e087, #b5ffcc);
+            font-weight: 800;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon">🌿</div>
+        <h1>You are offline</h1>
+        <p>
+            AgroVision needs internet/server connection to run disease prediction.
+        </p>
+        <p class="bn">
+            রোগ শনাক্তকরণের জন্য ইন্টারনেট বা সার্ভার সংযোগ প্রয়োজন।
+        </p>
+
+        <button onclick="location.reload()">Try Again / আবার চেষ্টা করুন</button>
+    </div>
+</body>
+</html>

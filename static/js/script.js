@@ -51,3 +51,69 @@ function printResult() {
         window.print();
     }, 300);
 }
+
+/* --------------------------------------------------
+   PWA Service Worker Registration
+-------------------------------------------------- */
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker
+            .register("/service-worker.js")
+            .then(function (registration) {
+                console.log("Service Worker registered:", registration.scope);
+            })
+            .catch(function (error) {
+                console.log("Service Worker registration failed:", error);
+            });
+    });
+}
+
+/* --------------------------------------------------
+   PWA Install Prompt
+-------------------------------------------------- */
+let deferredPrompt = null;
+
+const pwaInstallCard = document.getElementById("pwaInstallCard");
+const installPwaBtn = document.getElementById("installPwaBtn");
+
+window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    deferredPrompt = event;
+
+    if (pwaInstallCard) {
+        pwaInstallCard.style.display = "flex";
+    }
+});
+
+if (installPwaBtn) {
+    installPwaBtn.addEventListener("click", async function () {
+        if (!deferredPrompt) {
+            alert("Install option is not available yet. On mobile, open browser menu and choose Add to Home Screen.");
+            return;
+        }
+
+        deferredPrompt.prompt();
+
+        const choiceResult = await deferredPrompt.userChoice;
+
+        if (choiceResult.outcome === "accepted") {
+            console.log("User accepted PWA install");
+        } else {
+            console.log("User dismissed PWA install");
+        }
+
+        deferredPrompt = null;
+
+        if (pwaInstallCard) {
+            pwaInstallCard.style.display = "none";
+        }
+    });
+}
+
+window.addEventListener("appinstalled", function () {
+    if (pwaInstallCard) {
+        pwaInstallCard.style.display = "none";
+    }
+
+    console.log("AgroVision PWA installed");
+});

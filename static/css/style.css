@@ -1641,3 +1641,106 @@ a {
     font-size: 14px;
     font-weight: 700;
 }
+/* --------------------------------------------------
+   PWA Install Card
+-------------------------------------------------- */
+
+.pwa-install-card {
+    width: min(1180px, calc(100% - 36px));
+    margin: 16px auto 0;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(70, 224, 135, 0.28);
+    background: rgba(70, 224, 135, 0.10);
+    color: var(--text-main);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+}
+
+.pwa-install-card div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pwa-install-card strong {
+    color: var(--green);
+    font-size: 15px;
+}
+
+.pwa-install-card span {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.pwa-install-card button {
+    border: none;
+    padding: 11px 16px;
+    border-radius: 15px;
+    color: #04130a;
+    background: linear-gradient(135deg, var(--green), #b5ffcc);
+    font-weight: 800;
+    cursor: pointer;
+    min-width: 150px;
+}
+
+.pwa-install-card button small {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Better mobile app-like view */
+@media (max-width: 700px) {
+    body {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .navbar {
+        width: calc(100% - 20px);
+        margin-top: 10px;
+        border-radius: 18px;
+    }
+
+    .hero-section,
+    .classes-section,
+    .page-container,
+    .result-page {
+        width: calc(100% - 20px);
+        margin-top: 24px;
+    }
+
+    .hero-content h1 {
+        font-size: 34px;
+        letter-spacing: -1px;
+    }
+
+    .upload-card {
+        padding: 20px;
+        border-radius: 24px;
+    }
+
+    .drop-zone {
+        min-height: 220px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+        min-height: 54px;
+    }
+
+    .pwa-install-card {
+        width: calc(100% - 20px);
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .pwa-install-card button {
+        width: 100%;
+    }
+}

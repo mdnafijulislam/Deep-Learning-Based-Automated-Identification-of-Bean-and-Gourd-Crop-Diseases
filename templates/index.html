@@ -5,6 +5,18 @@
     <title>Bean & Gourd Disease Detection</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <!-- PWA Support -->
+    <link rel="manifest" href="{{ url_for('manifest') }}">
+    <meta name="theme-color" content="#07130d">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="AgroVision">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/icons/icon-192.png') }}">
+
+    <!-- Main CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -21,6 +33,19 @@
         <a href="{{ url_for('about') }}">About</a>
     </div>
 </nav>
+
+<!-- PWA Install Card -->
+<div class="pwa-install-card no-print" id="pwaInstallCard">
+    <div>
+        <strong>Install AgroVision App</strong>
+        <span>Mobile home screen থেকে app-এর মতো ব্যবহার করুন</span>
+    </div>
+
+    <button type="button" id="installPwaBtn">
+        Install App
+        <small>অ্যাপ ইনস্টল করুন</small>
+    </button>
+</div>
 
 <main class="hero-section">
     <section class="hero-content">
@@ -80,9 +105,9 @@
             </div>
 
             <button type="submit" class="primary-btn bilingual-btn">
-    <span>Analyze Disease</span>
-    <small>রোগ শনাক্ত করুন</small>
-</button>
+                <span>Analyze Disease</span>
+                <small>রোগ শনাক্ত করুন</small>
+            </button>
         </form>
     </section>
 </main>

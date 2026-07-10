@@ -5,7 +5,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import tensorflow as tf
-from flask import Flask, render_template, request, url_for
+from flask import Flask, render_template, request, url_for, send_from_directory
 from PIL import Image
 from werkzeug.utils import secure_filename
 
@@ -1012,5 +1012,23 @@ def about():
 # --------------------------------------------------
 # Run Flask App
 # --------------------------------------------------
+@app.route("/manifest.json")
+def manifest():
+    return send_from_directory(
+        str(BASE_DIR / "static"),
+        "manifest.json",
+        mimetype="application/manifest+json"
+    )
+
+
+@app.route("/service-worker.js")
+def service_worker():
+    response = send_from_directory(
+        str(BASE_DIR / "static"),
+        "service-worker.js",
+        mimetype="application/javascript"
+    )
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 if __name__ == "__main__":
-    app.run(debug=True, use_reloader=False)
+    app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
