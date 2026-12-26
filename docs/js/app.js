@@ -63,7 +63,7 @@ async function open(blob) {
   g.imageSmoothingQuality = "high";
   g.drawImage(photo, s.x, s.y, s.side, s.side, 0, 0, p.width, p.height);
   p.hidden = false; $("frame").classList.remove("empty");
-  $("check").scrollIntoView({ block: "start" });
+  $("page-check").scrollIntoView({ block: "start" });
   await check();
 }
 
@@ -140,7 +140,7 @@ function render() {
 }
 function route() {
   const id = ["check", "classes", "about"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "check";
-  document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== id; });
+  document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== `page-${id}`; });
   document.querySelectorAll(".bar nav a").forEach((a) => { if (a.hash === "#" + id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   scrollTo(0, 0);
 }
