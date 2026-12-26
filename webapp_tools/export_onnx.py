@@ -94,7 +94,7 @@ def to_float16_storage(model: onnx.ModelProto) -> onnx.ModelProto:
     """Store large float32 initializers as float16 plus a Cast (folded to float32 when the session is created)."""
     graph, casts = model.graph, []
     for init in list(graph.initializer):
-        if init.data_type != TensorProto.FLOAT or len(init.dims) < 2 or np.prod(init.dims) < 64:  # batch-norm values stay float32
+        if init.data_type != TensorProto.FLOAT or np.prod(init.dims) < 30000:  # batch norm, depthwise and other small layers stay float32
             continue
         arr = numpy_helper.to_array(init)
         name = init.name
