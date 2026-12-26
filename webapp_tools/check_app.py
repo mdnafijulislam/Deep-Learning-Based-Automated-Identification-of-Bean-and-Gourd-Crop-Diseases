@@ -4,6 +4,7 @@
     python webapp_tools/check_app.py scope    PHOTOS photos.csv                    # photos of other plants and things
     python webapp_tools/check_app.py speed                                         # time, start, memory, download size
     python webapp_tools/check_app.py offline                                       # second visit without network
+    python webapp_tools/check_app.py screens  OUT PHOTO UNSURE_PHOTO               # phone screens for the paper
 
 TEST_PHOTOS holds the original files named <image_id>.<ext>; predictions_test.csv is the file written by the training
 notebook for MobileNetV3-L, seed 42. Results go to webapp_tools/results/. Set CHROMIUM to use an installed browser.
@@ -229,6 +230,34 @@ def offline(args):
     return {"works_without_network": True, "example": name}
 
 
+def screens(args):
+    """Phone screens for the paper (English, 3 pixels per CSS pixel): upload, result, map and warning."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    srv, url = serve()
+    with sync_playwright() as p:
+        b = launch(p)
+        page = b.new_context(viewport={"width": 390, "height": 750}, device_scale_factor=3, reduced_motion="reduce").new_page()
+        page.goto(url + "?lang=en")
+        page.wait_for_function(READY, timeout=60000)
+        page.wait_for_timeout(500)
+        page.screenshot(path=out / "upload.png")
+
+        def show(name, photo, wipe):
+            page.set_input_files("#gallery", photo)
+            page.wait_for_selector("#wipeRow:not([hidden])")
+            page.wait_for_timeout(1500)
+            page.evaluate("(v) => { const w = document.getElementById('wipe'); w.value = v; w.dispatchEvent(new Event('input')); }", wipe)
+            page.wait_for_timeout(300)
+            page.screenshot(path=out / f"{name}.png")
+            return page.inner_text(".verdict").split("\n")
+
+        res = {"result": show("result", args.photo, 0), "map": show("map", args.photo, 100), "warning": show("warning", args.unsure, 0)}
+        b.close()
+    srv.shutdown()
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="what", required=True)
@@ -242,10 +271,15 @@ def main():
     v = sub.add_parser("speed")
     v.add_argument("--runs", type=int, default=100)
     sub.add_parser("offline")
+    c = sub.add_parser("screens")
+    c.add_argument("out")
+    c.add_argument("photo", help="photo for the result and map screens")
+    c.add_argument("unsure", help="photo for the warning screen")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
-    res = {"accuracy": accuracy, "scope": scope, "speed": speed, "offline": offline}[args.what](args)
-    (OUT / f"{args.what}.json").write_text(json.dumps(res, indent=1) + "\n")
+    res = {"accuracy": accuracy, "scope": scope, "speed": speed, "offline": offline, "screens": screens}[args.what](args)
+    if args.what != "screens":
+        (OUT / f"{args.what}.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))
 
 

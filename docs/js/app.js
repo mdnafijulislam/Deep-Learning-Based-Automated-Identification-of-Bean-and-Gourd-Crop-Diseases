@@ -109,7 +109,7 @@ function drawMap(map) {
   }
   g.putImageData(img, 0, 0);
 }
-function wipe(v) { $("frame").style.setProperty("--wipe", v + "%"); $("wipe").value = v; }
+function wipe(v) { $("frame").style.setProperty("--wipe", v + "%"); $("wipe").value = v; $("seam").style.opacity = v > 0 && v < 100 ? 1 : 0; }
 /** Uncover half of the map once, so it is clear what the slider does. */
 function revealMap() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return wipe(50);
