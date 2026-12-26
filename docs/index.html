@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AgroVision</title>
+<meta name="description" content="Checks a photo of a hyacinth bean or bottle gourd leaf, pod or fruit for disease. The photo stays on the phone.">
+<meta name="theme-color" content="#451a3d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/anek-bangla-bengali-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#check">AgroVision</a>
+  <nav>
+    <a href="#check" data-t="navCheck"></a>
+    <a href="#classes" data-t="navClasses"></a>
+    <a href="#about" data-t="navAbout"></a>
+  </nav>
+  <button id="lang" type="button"></button>
+</header>
+
+<main>
+  <section id="check" class="view">
+    <div class="desk">
+      <div class="stage">
+        <div class="frame empty" id="frame">
+          <svg class="outline" viewBox="0 0 300 300" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M150 262 C150 240 151 214 150 190"/>
+              <path d="M150 190 C112 168 100 120 118 82 C126 62 140 48 150 34 C160 48 174 62 182 82 C200 120 188 168 150 190Z"/>
+              <path d="M150 190 V52 M150 160 L122 134 M150 160 L178 134 M150 128 L120 98 M150 128 L180 98 M150 96 L130 74 M150 96 L170 74"/>
+              <path d="M148 212 C120 224 84 218 58 194 C42 180 32 164 22 150 C40 148 58 146 78 152 C108 160 134 182 148 212Z"/>
+              <path d="M148 212 L40 160 M116 197 L104 212 M116 197 L112 172 M86 182 L72 196 M86 182 L80 160"/>
+              <path d="M152 212 C180 224 216 218 242 194 C258 180 268 164 278 150 C260 148 242 146 222 152 C192 160 166 182 152 212Z"/>
+              <path d="M152 212 L260 160 M184 197 L196 212 M184 197 L188 172 M214 182 L228 196 M214 182 L220 160"/>
+            </g>
+          </svg>
+          <canvas id="photo" width="672" height="672" hidden></canvas>
+          <canvas id="map" width="224" height="224" hidden></canvas>
+          <div class="seam" id="seam" hidden></div>
+          <p class="busy" id="busy" role="status" hidden></p>
+        </div>
+        <div class="wipe" id="wipeRow" hidden>
+          <label for="wipe"><span data-t="wipePhoto"></span><span data-t="wipeMap"></span></label>
+          <input id="wipe" type="range" min="0" max="100" value="0">
+          <p class="scale"><span data-t="scaleLow"></span><i></i><span data-t="scaleHigh"></span></p>
+        </div>
+      </div>
+
+      <div class="side">
+        <div id="intro">
+          <h1 data-t="title"></h1>
+          <p class="lead" data-t="lead"></p>
+        </div>
+        <div id="result" aria-live="polite" hidden></div>
+        <fieldset class="crop">
+          <legend data-t="cropAsk"></legend>
+          <label><input type="radio" name="crop" value="" checked><span data-t="cropAny"></span></label>
+          <label><input type="radio" name="crop" value="bean"><span data-t="cropBean"></span></label>
+          <label><input type="radio" name="crop" value="gourd"><span data-t="cropGourd"></span></label>
+        </fieldset>
+        <div class="actions">
+          <label class="btn main"><input id="camera" type="file" accept="image/*" capture="environment"><span data-t="take"></span></label>
+          <label class="btn"><input id="gallery" type="file" accept="image/*"><span data-t="choose"></span></label>
+        </div>
+        <p class="load" id="load" role="status"></p>
+        <ul class="tips" id="tips"></ul>
+      </div>
+    </div>
+    <div class="try">
+      <h2 data-t="tryTitle"></h2>
+      <div class="strip" id="strip"></div>
+    </div>
+  </section>
+
+  <section id="classes" class="view" hidden>
+    <h1 data-t="classesTitle"></h1>
+    <p class="lead" data-t="classesLead"></p>
+    <div id="classList"></div>
+  </section>
+
+  <section id="about" class="view prose" hidden>
+    <h1 data-t="aboutTitle"></h1>
+    <div id="aboutText"></div>
+    <h2 data-t="speedTitle"></h2>
+    <p data-t="speedLead"></p>
+    <button class="btn" id="speed" type="button" data-t="speedRun"></button>
+    <pre id="speedOut" hidden></pre>
+    <button class="btn" id="speedCopy" type="button" data-t="speedCopy" hidden></button>
+  </section>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

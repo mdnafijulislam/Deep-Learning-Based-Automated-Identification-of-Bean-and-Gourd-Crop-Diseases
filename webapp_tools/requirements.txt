@@ -1,0 +1,9 @@
+torch
+timm
+onnx
+onnxscript
+onnxruntime
+numpy
+pandas
+playwright
+pillow
