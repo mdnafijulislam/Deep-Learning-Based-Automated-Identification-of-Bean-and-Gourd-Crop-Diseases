@@ -1,4 +1,4 @@
-import { CLASSES, THRESHOLD, HEALTHY_ADVICE } from "./classes.js";
+import { CLASSES, SOURCES } from "./classes.js";
 import { TEXT, bnNum } from "./text.js";
 import { modelSquare } from "./image.js";
 
@@ -82,20 +82,24 @@ async function check() {
 function say(msg) { $("busy").textContent = msg; $("busy").hidden = !msg; }
 
 // ---------------------------------------------------------------- result
+const list = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+/** Symptoms, remedy, prevention and sources of one class. */
+function facts(c, H = "h2") {
+  const part = (title, items) => (items ? `<${H}>${title}</${H}>${list(items[lang])}` : "");
+  const links = (c.src ?? []).map((k) => `<a href="${SOURCES[k].url}">${SOURCES[k][lang]}</a>`).join(", ");
+  return `${c.healthy ? `<${H}>${t.looks}</${H}><p>${c.look[lang]}</p>` : part(t.signs, c.signs)}${part(t.now, c.now)}${part(c.healthy ? t.todo : t.next, c.next)}
+    ${c.note ? `<p class="fine-print">${c.note[lang]}</p>` : ""}${links ? `<p class="fine-print">${t.sources} ${links}</p>` : ""}`;
+}
 function showResult() {
-  const c = CLASSES[last.order[0]], sure = last.probs[last.order[0]] >= THRESHOLD, box = $("result");
-  const pct = (i) => num((last.probs[i] * 100).toFixed(0)) + "%";
+  const c = CLASSES[last.order[0]], sure = last.probs[last.order[0]] >= c.limit, box = $("result");
   const kind = !sure ? "unsure" : c.healthy ? "fine" : "sick";
-  const advice = c.healthy ? HEALTHY_ADVICE[lang] : c.advice[lang];
   box.innerHTML = `
     <div class="verdict ${kind}"><p>${t[kind]}</p>
       <h1>${sure ? "" : `<small>${t.closest}</small>`}${c.name[lang]}</h1>
       <small>${t.crop[c.crop]}, ${t.part[c.part]}</small></div>
-    ${sure ? "" : `<p class="warn">${t.warn}</p>`}
-    <ul class="bars" aria-label="${t.chances}">${last.order.slice(0, 3).map((i) =>
-      `<li><span>${CLASSES[i].name[lang]}</span><b>${pct(i)}</b><i style="--p:${(last.probs[i] * 100).toFixed(1)}%"></i></li>`).join("")}</ul>
-    ${sure ? `<div class="advice"><h2>${t.todo}</h2><ul>${advice.map((a) => `<li>${a}</li>`).join("")}</ul></div>` : ""}
-    <p class="fine-print">${sure && c.note ? c.note[lang] + " " : ""}${t.confirm}</p>`;
+    ${sure ? "" : `<p class="warn">${c.healthy ? t.warnFine : t.warn}</p>`}
+    ${!sure && c.healthy ? "" : `<div class="facts">${facts(c)}</div>`}
+    <p class="fine-print">${t.confirm}</p>`;
   box.hidden = false; $("intro").hidden = $("tips").hidden = true;
   document.querySelector(".btn.main span").textContent = t.again;
 }
@@ -134,7 +138,7 @@ function render() {
   $("strip").innerHTML = CLASSES.map((c, i) => `<button type="button" data-i="${i}"><img src="${sample(c)}" alt="" loading="lazy"><span>${c.name[lang]}</span></button>`).join("");
   $("classList").innerHTML = ["bean", "gourd"].map((crop) => `<h2>${t.crop[crop]}</h2><div class="kinds">${CLASSES.filter((c) => c.crop === crop).map((c) =>
     `<article class="kind ${c.healthy ? "" : "sick"}"><img src="${sample(c)}" alt="" loading="lazy"><div><h3>${c.name[lang]}</h3>
-     <p class="part">${t.part[c.part]}</p><p>${c.look[lang]}${c.note ? " " + c.note[lang] : ""}</p></div></article>`).join("")}</div>`).join("");
+     <p class="part">${t.part[c.part]}</p><p>${c.look[lang]}</p></div>${c.healthy ? "" : `<details><summary>${t.more}</summary><div class="facts">${facts(c, "h4")}</div></details>`}</article>`).join("")}</div>`).join("");
   showLoad();
   if (last) showResult();
 }

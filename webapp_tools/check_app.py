@@ -20,6 +20,7 @@ import http.server
 import json
 import os
 import platform
+import re
 import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -43,9 +44,10 @@ CHECK = """async (url) => {
 }"""
 
 
-def threshold() -> float:
-    text = (ROOT / "docs/js/classes.js").read_text(encoding="utf-8")
-    return float(text.split("export const THRESHOLD = ")[1].split(";")[0])
+def limits() -> np.ndarray:
+    """Limit of each class below which the app says it is not sure."""
+    found = dict(re.findall(r'id: "(\w+)".*?limit: ([\d.]+)', (ROOT / "docs/js/classes.js").read_text(encoding="utf-8")))
+    return np.array([float(found[c]) for c in CLASSES])
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -105,26 +107,27 @@ def accuracy(args):
     probs = run_photos(args.photos, [names[i] for i in ids])
     ref = ref.loc[ids]
     old = ref[[f"p_{c}" for c in CLASSES]].to_numpy()
-    pred, y, th = probs.argmax(1), ref["y"].to_numpy(), threshold()
+    pred, y = probs.argmax(1), ref["y"].to_numpy()
     df = pd.DataFrame({"image_id": ids, "label": ref["label"].to_numpy(), "app_pred": [CLASSES[k] for k in pred],
                        "app_confidence": probs.max(1).round(5), "notebook_pred": ref["pred_label"].to_numpy(),
                        "notebook_confidence": old.max(1).round(5)})
     df.to_csv(OUT / "app_test_predictions.csv", index=False)
-    sure = probs.max(1) >= th
+    sure = probs.max(1) >= limits()[pred]
     return {"photos": len(ids), "app_correct": int((pred == y).sum()), "notebook_correct": int((old.argmax(1) == y).sum()),
             "same_class_as_notebook": int((pred == old.argmax(1)).sum()),
             "confidence_difference_median": float(np.median(np.abs(probs.max(1) - old.max(1)))),
             "confidence_difference_max": float(np.abs(probs.max(1) - old.max(1)).max()),
-            "threshold": th, "warned": int((~sure).sum()), "correct_without_warning": int((pred == y)[sure].sum())}
+            "limits": dict(zip(CLASSES, limits())), "warned": int((~sure).sum()), "correct_without_warning": int((pred == y)[sure].sum())}
 
 
 def scope(args):
     t = pd.read_csv(args.table, dtype=str)
     t = t[[os.path.exists(Path(args.photos) / f) for f in t["file"]]]
-    probs, th = run_photos(args.photos, list(t["file"])), threshold()
-    t = t.assign(app_pred=[CLASSES[k] for k in probs.argmax(1)], app_confidence=probs.max(1).round(5), warned=probs.max(1) < th)
+    probs = run_photos(args.photos, list(t["file"]))
+    pred = probs.argmax(1)
+    t = t.assign(app_pred=[CLASSES[k] for k in pred], app_confidence=probs.max(1).round(5), warned=probs.max(1) < limits()[pred])
     t.drop(columns=["thumb"], errors="ignore").to_csv(OUT / "out_of_scope_predictions.csv", index=False)
-    return {"threshold": th, "photos": len(t), "warned": int(t["warned"].sum()),
+    return {"limits": dict(zip(CLASSES, limits())), "photos": len(t), "warned": int(t["warned"].sum()),
             **{k: {"photos": len(g), "warned": int(g["warned"].sum())} for k, g in t.groupby("kind")}}
 
 
@@ -231,7 +234,7 @@ def offline(args):
 
 
 def screens(args):
-    """Phone screens for the paper (English, 3 pixels per CSS pixel): upload, result, map and warning."""
+    """Phone screens for the paper (English, 3 pixels per CSS pixel): upload, result, advice and warning."""
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     srv, url = serve()
@@ -243,16 +246,17 @@ def screens(args):
         page.wait_for_timeout(500)
         page.screenshot(path=out / "upload.png")
 
-        def show(name, photo, wipe):
+        def show(name, photo, wipe, top="#page-check", gap=0):
             page.set_input_files("#gallery", photo)
             page.wait_for_selector("#wipeRow:not([hidden])")
             page.wait_for_timeout(1500)
             page.evaluate("(v) => { const w = document.getElementById('wipe'); w.value = v; w.dispatchEvent(new Event('input')); }", wipe)
+            page.evaluate("([q, gap]) => scrollTo(0, document.querySelector(q).getBoundingClientRect().top + scrollY - gap)", [top, gap])
             page.wait_for_timeout(300)
             page.screenshot(path=out / f"{name}.png")
             return page.inner_text(".verdict").split("\n")
 
-        res = {"result": show("result", args.photo, 0), "map": show("map", args.photo, 100), "warning": show("warning", args.unsure, 0)}
+        res = {"result": show("result", args.photo, 50), "advice": show("advice", args.photo, 50, ".facts", 10), "warning": show("warning", args.unsure, 0)}
         b.close()
     srv.shutdown()
     return res
@@ -273,7 +277,7 @@ def main():
     sub.add_parser("offline")
     c = sub.add_parser("screens")
     c.add_argument("out")
-    c.add_argument("photo", help="photo for the result and map screens")
+    c.add_argument("photo", help="photo for the result and advice screens")
     c.add_argument("unsure", help="photo for the warning screen")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
