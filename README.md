@@ -12,7 +12,7 @@ The folder `docs/` is a complete static website: no build step. (GitHub Pages ca
 | Path in `docs/` | What |
 | --- | --- |
 | `index.html`, `app.css`, `js/app.js`, `js/text.js` | Pages, style, behaviour, Bangla and English texts |
-| `js/classes.js` | The ten classes, their descriptions and advice, and the confidence threshold |
+| `js/classes.js` | The ten classes with symptoms, remedies, prevention and their sources, and the confidence limit of each class |
 | `js/image.js` | Photo preparation, the same steps as in training |
 | `js/worker.js` | Loads and runs the model in the background |
 | `model/` | MobileNetV3-L (seed 42) with LayerCAM as one ONNX file, and its details |
@@ -20,7 +20,7 @@ The folder `docs/` is a complete static website: no build step. (GitHub Pages ca
 | `fonts/` | Anek Bangla (SIL Open Font License) |
 | `sw.js` | Keeps the app for use without internet; raise `VERSION` after every change |
 
-`webapp_tools/` holds the export of the model (`export_onnx.py`), the threshold (`threshold.py`) and the checks and
+`webapp_tools/` holds the export of the model (`export_onnx.py`), the confidence limits (`threshold.py`) and the checks and
 measurements in a real browser (`check_app.py`), with their results in `results/`.
 
 The training code is at <https://github.com/mdnafijulislam/bean-paper>. An earlier Flask version of this app, with another

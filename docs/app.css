@@ -73,14 +73,12 @@ input[type=range] { width: 100%; height: 2rem; margin: 0; accent-color: var(--po
 .verdict.unsure p { color: #7a5a00; }
 .verdict small { display: block; font-size: 1.05rem; color: var(--soft); margin-top: .15rem; }
 .warn { background: #fdf1cb; padding: .8rem .95rem; margin-top: 1rem; border-radius: 6px; }
-.bars { list-style: none; margin-top: 1.1rem; display: grid; gap: .55rem; }
-.bars li { display: grid; grid-template-columns: 1fr auto; gap: 0 .8rem; }
-.bars b { font-weight: 650; font-variant-numeric: tabular-nums; }
-.bars i { grid-column: 1 / -1; height: .5rem; background: linear-gradient(var(--pod-mid), var(--pod-mid)) 0 / var(--p) 100% no-repeat var(--gourd); }
-.bars li:not(:first-child) { color: var(--soft); }
-.advice { margin-top: 1.4rem; }
-.advice ul { padding-left: 1.15rem; margin-top: .35rem; }
-.advice li + li { margin-top: .25rem; }
+.facts { max-width: 38rem; }
+.facts h2, .facts h4 { margin: 1.2rem 0 0; }
+.facts h4 { font-size: 1.05rem; font-weight: 650; }
+.facts ul { padding-left: 1.15rem; margin-top: .3rem; }
+.facts li + li { margin-top: .25rem; }
+.facts li::marker { color: var(--mark, var(--vine)); }
 .fine-print { color: var(--soft); margin-top: .8rem; }
 
 .try { margin-top: 2.2rem; }
@@ -95,6 +93,9 @@ input[type=range] { width: 100%; height: 2rem; margin: 0; accent-color: var(--po
 .kind { display: grid; grid-template-columns: 6.5rem 1fr; gap: .9rem; }
 .kind h3 { font-size: 1.1rem; font-weight: 650; line-height: 1.3; }
 .kind p { color: var(--soft); font-size: 1rem; }
+.kind details { grid-column: 1 / -1; }
+.kind summary { cursor: pointer; color: var(--pod-mid); font-weight: 600; padding: .35rem 0; }
+.kind .facts li { font-size: 1rem; }
 .kind .part { color: var(--vine); font-weight: 600; } .kind.sick .part { color: var(--blight); }
 
 .prose p, .prose li { max-width: 40rem; }
