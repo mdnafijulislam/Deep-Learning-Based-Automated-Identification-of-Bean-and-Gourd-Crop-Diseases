@@ -1,0 +1,16 @@
+{
+  "name": "AgroVision: bean and gourd disease check",
+  "short_name": "AgroVision",
+  "description": "Checks a photo of a hyacinth bean or bottle gourd leaf, pod or fruit for disease. The photo stays on the phone.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#451a3d",
+  "theme_color": "#451a3d",
+  "lang": "bn",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,74 @@
+// Runs the model off the main thread, so the page stays responsive. Everything happens on the device.
+import * as ort from "../vendor/ort.wasm.min.mjs";
+import { prepare, upsampleMap, INPUT } from "./image.js";
+import { CLASSES } from "./classes.js";
+
+const base = new URL("../", import.meta.url);
+let session = null;
+
+/** Read a file from the app's own cache, or download it once and keep it. */
+async function load(path, version, onBytes) {
+  const url = new URL(path, base).href, key = `${url}?v=${version}`;
+  const store = self.caches ? await caches.open("agrovision-model").catch(() => null) : null;
+  const hit = store && (await store.match(key));
+  if (hit) { const b = await hit.arrayBuffer(); onBytes(b.byteLength); return b; }
+  const res = await fetch(key);
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  const chunks = [], reader = res.body.getReader();
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); size += value.length; onBytes(value.length);
+  }
+  const blob = new Blob(chunks);
+  if (store) {
+    for (const old of await store.keys()) if (old.url.split("?")[0] === url) await store.delete(old);
+    await store.put(key, new Response(blob, { headers: { "Content-Length": String(size) } })).catch(() => {});
+  }
+  return blob.arrayBuffer();
+}
+
+async function start() {
+  const t0 = performance.now();
+  const info = await (await fetch(new URL("model/model.json", base))).json();
+  const total = info.bytes + info.runtime_bytes;
+  let got = 0;
+  const step = (n) => { got += n; postMessage({ type: "progress", value: Math.min(1, got / total) }); };
+  const [wasm, model] = await Promise.all([
+    load("vendor/ort-wasm-simd-threaded.wasm", info.runtime_version, step),
+    load(`model/${info.file}`, info.sha256.slice(0, 12), step),
+  ]);
+  const t1 = performance.now();
+  ort.env.wasm.numThreads = 1;               // threads need special server headers that static hosting does not send
+  ort.env.wasm.wasmBinary = wasm;
+  ort.env.wasm.wasmPaths = new URL("vendor/", base).href;
+  session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ["wasm"] });
+  return { downloadMs: t1 - t0, startMs: performance.now() - t1 };
+}
+
+const ready = start();
+ready.then((t) => postMessage({ type: "ready", ...t }), (e) => postMessage({ type: "failed", message: String(e) }));
+
+function softmax(x) {
+  const m = Math.max(...x), e = Array.from(x, (v) => Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0);
+  return e.map((v) => v / s);
+}
+
+onmessage = async ({ data: job }) => {
+  try {
+    await ready;
+    const t0 = performance.now();
+    const input = prepare({ data: new Uint8ClampedArray(job.pixels), width: job.width, height: job.height, channels: 4 });
+    const t1 = performance.now();
+    const out = await session.run({ image: new ort.Tensor("uint8", input.data, [1, INPUT, INPUT, 3]) });
+    const t2 = performance.now();
+    const probs = softmax(out.logits.data);
+    // Naming the crop only hides the classes of the other crop; the probabilities stay those of all ten classes.
+    const order = probs.map((p, i) => i).filter((i) => !job.crop || CLASSES[i].crop === job.crop).sort((a, b) => probs[b] - probs[a]);
+    const map = upsampleMap(out.cams.data.subarray(order[0] * 49, order[0] * 49 + 49), input.turned);
+    postMessage({ type: "result", id: job.id, order, probs, map, prepareMs: t1 - t0, modelMs: t2 - t1, mapMs: performance.now() - t2 }, [map.buffer]);
+  } catch (e) {
+    postMessage({ type: "error", id: job.id, message: String(e) });
+  }
+};
