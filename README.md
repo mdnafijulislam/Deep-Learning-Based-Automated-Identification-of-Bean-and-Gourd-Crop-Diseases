@@ -15,7 +15,7 @@ The folder `docs/` is a complete static website: no build step. (GitHub Pages ca
 | `js/classes.js` | The ten classes with symptoms, remedies, prevention and their sources, and the confidence limit of each class |
 | `js/image.js` | Photo preparation, the same steps as in training |
 | `js/worker.js` | Loads and runs the model in the background |
-| `model/` | MobileNetV3-L (seed 42) with LayerCAM as one ONNX file, and its details |
+| `model/` | ConvNeXt-T (notebook 14 of the training code, seed 42) with LayerCAM as one ONNX file, and its details |
 | `vendor/` | onnxruntime-web 1.31.1 (MIT) |
 | `fonts/` | Anek Bangla (SIL Open Font License) |
 | `sw.js` | Keeps the app for use without internet; raise `VERSION` after every change |
