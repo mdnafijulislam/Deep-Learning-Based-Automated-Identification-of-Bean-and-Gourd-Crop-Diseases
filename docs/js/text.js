@@ -2,74 +2,78 @@ export const TEXT = {
   en: {
     other: "বাংলা", navCheck: "Check", navClasses: "Diseases", navAbout: "About",
     title: "Check a bean or gourd plant from a photo",
-    lead: "Take a photo of one leaf, pod or fruit of hyacinth bean or bottle gourd. The photo stays on your phone.",
-    cropAsk: "Which plant? Naming it helps.", cropAny: "I don’t know", cropBean: "Bean", cropGourd: "Gourd",
-    take: "Take a photo", choose: "Choose a photo", again: "Take another photo",
+    lead: "Give one clear photo of a leaf, pod or fruit of hyacinth bean or bottle gourd. The photo stays on your phone.",
+    cropAsk: "Which plant is it?", cropFix: "Wrong plant? Choose the right one.", cropBean: "Bean", cropGourd: "Gourd",
+    take: "Take a photo", choose: "Choose a photo", again: "Check another photo", pdf: "Download report (PDF)", pdfBusy: "Making the report", pdfFail: "The report could not be made. Try again.", pdfPhoto: "The photo", pdfMap: "Where the app looked (bright = strong influence)",
     tips: ["Lay one leaf, pod or fruit on white paper or cloth. The app learned from photos like that.", "Keep it in the middle, with a little space on every side. The app looks only at the middle square of the photo.", "Use daylight and hold still, so the photo is sharp."],
     tryTitle: "Or try an example photo", wipeMap: "Slide to see where the app looked", scaleLow: "Little influence", scaleHigh: "Strong influence",
     loading: (p) => `Getting the app ready: ${p}%. Needed only the first time.`, ready: "Ready. Works without internet from now on.",
     readyOnline: "Ready.", loadFail: "The app could not finish loading. Check the internet connection and open the page again.",
     busy: "Checking the photo", badFile: "This file could not be opened as a photo. Choose a JPG or PNG photo.", failed: "The check did not finish. Try the photo again.",
-    sick: "Signs of disease", fine: "No sign of disease", unsure: "Not sure", closest: "Closest match:", part: { leaf: "leaf", pod: "pod", fruit: "fruit" }, crop: { bean: "Hyacinth bean", gourd: "Bottle gourd" },
-    warn: "The app is not sure about this photo. Compare the symptoms below with your plant and follow the advice only if they match. If not, take a sharper photo in daylight on white paper, or ask an agriculture officer.",
-    warnFine: "The app is not sure about this photo. If you see spots, yellow patches or rot, the plant may be sick even so. Take a sharper photo in daylight on white paper, or ask an agriculture officer.",
+    sick: "Signs of disease", fine: "No sign of disease", part: { leaf: "leaf", pod: "pod", fruit: "fruit" }, crop: { bean: "Hyacinth bean", gourd: "Bottle gourd" }, of: { bean: "a bean plant", gourd: "a gourd plant" },
+    other_: ["No bean or gourd found", "The app could not recognise a hyacinth bean or bottle gourd plant in this photo. Give a photo of one leaf, pod or fruit of one of these two plants."],
+    unknown: ["Not recognised", "This looks like bean or gourd, but the app cannot say with confidence what the photo shows, so it names no disease. If you know the plant, choose it below and the app will look again."],
+    unknownNamed: ["Not recognised", "The photo does not match any of the ten kinds that the app knows well enough, so it names no disease. It may be another disease. Take a clearer photo, or show the plant to an agriculture officer."],
+    mismatch: (name, of) => [`This does not look like ${of}`, `You chose ${name.toLowerCase()}, but the photo does not look like one to the app. Choose the other plant, or give another photo.`],
     signs: "Symptoms", now: "Remedy: what to do now", next: "Prevention: what to do next", todo: "What to do", looks: "How it looks", more: "Symptoms, remedy and prevention", sources: "Sources:", confirm: "This is a computer’s guess from one photo, not a laboratory test. Before you spray or pull out plants, ask your local agriculture officer or call the Krishi Call Centre, 16123.",
-    classesTitle: "What the app can recognise", classesLead: "Ten kinds of photo, from two crops. Any other plant or disease will get a wrong answer or a “not sure”.",
+    classesTitle: "What the app can recognise", classesLead: "Ten kinds of photo, from two crops. Another disease of these crops can get “not recognised” or a wrong name.",
     aboutTitle: "About this app", speedTitle: "Test the speed on this phone", speedLead: "Runs the check 50 times on an example photo and shows how long it took. Takes one to four minutes, depending on the phone.",
     speedRun: "Run the speed test", speedBusy: (i, n) => `Running: ${i} of ${n}`, speedCopy: "Copy the result", copied: "Copied",
     about: `
 <p>The app compares your photo with what it learned from 5,333 photos of hyacinth bean and bottle gourd: 2,916 of our own collection and 2,417 of three other teams. It uses a neural network, ConvNeXt-Tiny, that runs inside the browser. No photo is sent anywhere.</p>
 <h2>How often is it right?</h2>
 <table>
-<tr><th>Photos</th><th>Right answers</th></tr>
-<tr><td>Test photos from the same collection as the training photos</td><td>590 of 590</td></tr>
-<tr><td>Bean leaves photographed by two other teams</td><td>1,333 of 1,708</td></tr>
-<tr><td>Gourd leaves photographed by two other teams</td><td>1,357 of 1,724</td></tr>
+<tr><th>100 photos of</th><th>Right</th><th>Wrong</th><th>Not recognised</th></tr>
+<tr><td>Our own collection (590 test photos)</td><td>100</td><td>0</td><td>0</td></tr>
+<tr><td>Other teams (3,432 leaf photos)</td><td>52</td><td>6</td><td>42</td></tr>
+<tr><td>The same, when the plant is named</td><td>75</td><td>6</td><td>19</td></tr>
 </table>
-<p>The photos of each other team were checked by a model that had never seen photos of that team. For three of the four teams this was a sister model, trained in the same way without that team. When the plant was named, 90 of every 100 answers on these photos were right, instead of 78.</p>
-<p>The app says “not sure” when its best match is weaker than usual for that class. On the photos of the other teams this warning caught 92 of every 100 wrong answers, but it also appeared on 71 of every 100 right ones. In all, 3 of every 4 of those photos got a “not sure”. It appeared on all 200 everyday photos of other things.</p>
+<p>The app names a class only when it is at least 70% sure. That limit was chosen on the photos of the other teams, so that nine of ten names shown there are right. Each team’s photos were checked by a model that had never seen photos of that team; for three of the four teams this was a sister model, trained in the same way without that team.</p>
+<p>Before that, the app looks whether the photo shows bean or gourd at all. It refused 1,163 of 1,188 photos of other plants and other things. 20 got a disease or healthy name by mistake, 17 of them among the 238 single leaves of other plants on white paper. It also refused 1 of our 590 test photos and 3 of 48 photos of other teams.</p>
 <p>Pods, fruits, halo blight and gray mold were never tested on photos from other teams.</p>
 <h2>What the colours mean</h2>
 <p>The slider under the photo uncovers a map of the places that spoke most for the result (LayerCAM). The map is coarse, 7 by 7 cells, and it can light up the background too, even when the answer is right. Take it as a hint, not as proof.</p>
 <h2>Where the photos and advice come from</h2>
-<p>Photos: the authors’ dataset, <a href="https://doi.org/10.17632/w63d7xnrj5">doi:10.17632/w63d7xnrj5</a>, which includes bean photos by <a href="https://doi.org/10.17632/3km9d246z2.3">Mojumdar et al.</a> (CC BY 4.0). Photos of other teams on Mendeley Data (CC BY 4.0): <a href="https://doi.org/10.17632/n67gctmjyj.3">n67gctmjyj</a>, <a href="https://doi.org/10.17632/hvz9xh7c9t.3">hvz9xh7c9t</a>, <a href="https://doi.org/10.17632/ykvcrjffzd.1">ykvcrjffzd</a> for learning and testing, <a href="https://doi.org/10.17632/6m8ms6ptd4.1">6m8ms6ptd4</a> for testing only.</p>
+<p>Photos: the authors’ dataset, <a href="https://doi.org/10.17632/w63d7xnrj5">doi:10.17632/w63d7xnrj5</a>, which includes bean photos by <a href="https://doi.org/10.17632/3km9d246z2.3">Mojumdar et al.</a> (CC BY 4.0). Photos of other teams on Mendeley Data (CC BY 4.0): <a href="https://doi.org/10.17632/n67gctmjyj.3">n67gctmjyj</a>, <a href="https://doi.org/10.17632/hvz9xh7c9t.3">hvz9xh7c9t</a>, <a href="https://doi.org/10.17632/ykvcrjffzd.1">ykvcrjffzd</a> for learning and testing, <a href="https://doi.org/10.17632/6m8ms6ptd4.1">6m8ms6ptd4</a> for testing only. The check for bean or gourd learned from photos of other plants and things: Flavia, the cassava set of TensorFlow Datasets, iNaturalist 2021 and COCO.</p>
 <p>Symptoms, remedies and prevention: from the Department of Agricultural Extension (Krishoker Janala), the Agriculture Information Service (Krishi Kotha), a review of country bean diseases in Bangladesh and university extension pages. The links are under each disease. The app names a type of medicine only for after an officer has confirmed the disease, and never a dose of a pesticide.</p>
 <p>Code of the study: <a href="https://github.com/mdnafijulislam/bean-paper">github.com/mdnafijulislam/bean-paper</a>.</p>`,
   },
   bn: {
     other: "English", navCheck: "পরীক্ষা", navClasses: "রোগের তালিকা", navAbout: "অ্যাপ সম্পর্কে",
-    title: "ছবি তুলে শিম ও লাউ গাছের রোগ দেখুন",
-    lead: "শিম বা লাউয়ের একটা পাতা বা ফলের ছবি তুলুন। ছবি আপনার ফোনেই থাকে, কোথাও পাঠানো হয় না।",
-    cropAsk: "এটা কোন গাছ? জানলে বলে দিন।", cropAny: "জানি না", cropBean: "শিম", cropGourd: "লাউ",
-    take: "ছবি তুলুন", choose: "ছবি বেছে নিন", again: "আরেকটা ছবি তুলুন",
+    title: "ছবি দিয়ে শিম ও লাউ গাছের রোগ চিনুন",
+    lead: "শিম বা লাউয়ের একটা পাতা বা ফলের পরিষ্কার ছবি দিন। ছবি আপনার ফোনেই থাকে, কোথাও পাঠানো হয় না।",
+    cropAsk: "এটা কোন গাছ?", cropFix: "গাছ ভুল ধরেছে? ঠিকটা বেছে দিন।", cropBean: "শিম", cropGourd: "লাউ",
+    take: "ছবি তুলুন", choose: "ছবি বেছে নিন", again: "আরেকটা ছবি দেখুন", pdf: "রিপোর্ট নামান (PDF)", pdfBusy: "রিপোর্ট তৈরি হচ্ছে", pdfFail: "রিপোর্ট তৈরি হয়নি। আবার চেষ্টা করুন।", pdfPhoto: "আপনার ছবি", pdfMap: "অ্যাপ কোথায় দেখেছে (উজ্জ্বল = বেশি গুরুত্ব)",
     tips: ["সাদা কাগজ বা কাপড়ের ওপর একটা পাতা, শিম বা লাউ রাখুন। অ্যাপ এমন ছবি দেখেই শিখেছে।", "মাঝখানে রাখুন, চারপাশে একটু জায়গা রেখে। অ্যাপ ছবির মাঝের চারকোনা অংশটাই শুধু দেখে।", "দিনের আলোয় হাত স্থির রেখে তুলুন, যেন ছবি ঝাপসা না হয়।"],
     tryTitle: "অথবা নমুনা ছবি দিয়ে দেখুন", wipeMap: "অ্যাপ কোথায় দেখেছে, টেনে দেখুন", scaleLow: "কম গুরুত্ব", scaleHigh: "বেশি গুরুত্ব",
     loading: (p) => `অ্যাপ তৈরি হচ্ছে: ${bnNum(p)}%। শুধু প্রথমবার লাগবে।`, ready: "তৈরি। এখন থেকে ইন্টারনেট ছাড়াও চলবে।",
     readyOnline: "তৈরি।", loadFail: "অ্যাপ পুরোটা নামেনি। ইন্টারনেট সংযোগ দেখে পাতাটা আবার খুলুন।",
     busy: "ছবি পরীক্ষা হচ্ছে", badFile: "এই ফাইলটা ছবি হিসেবে খোলা যায়নি। একটা JPG বা PNG ছবি বেছে নিন।", failed: "পরীক্ষা শেষ হয়নি। ছবিটা আবার দিন।",
-    sick: "রোগের লক্ষণ আছে", fine: "রোগের লক্ষণ নেই", unsure: "নিশ্চিত নয়", closest: "সবচেয়ে কাছাকাছি:", part: { leaf: "পাতা", pod: "শিম (ফল)", fruit: "ফল" }, crop: { bean: "শিম", gourd: "লাউ" },
-    warn: "এই ছবি নিয়ে অ্যাপ নিশ্চিত নয়। নিচের লক্ষণ আপনার গাছের সাথে মেলান, মিললে তবেই পরামর্শ মানুন। না মিললে সাদা কাগজের ওপর রেখে দিনের আলোয় পরিষ্কার ছবি তুলুন, অথবা কৃষি কর্মকর্তাকে দেখান।",
-    warnFine: "এই ছবি নিয়ে অ্যাপ নিশ্চিত নয়। দাগ, হলুদ ছোপ বা পচন দেখলে ধরে নেবেন রোগ থাকতে পারে। সাদা কাগজের ওপর রেখে দিনের আলোয় পরিষ্কার ছবি তুলুন, অথবা কৃষি কর্মকর্তাকে দেখান।",
+    sick: "রোগের লক্ষণ আছে", fine: "রোগের লক্ষণ নেই", part: { leaf: "পাতা", pod: "শিম (ফল)", fruit: "ফল" }, crop: { bean: "শিম", gourd: "লাউ" }, of: { bean: "শিমের", gourd: "লাউয়ের" },
+    other_: ["শিম বা লাউ পাওয়া যায়নি", "এই ছবিতে অ্যাপ শিম বা লাউ গাছ চিনতে পারেনি। শিম বা লাউয়ের একটা পাতা বা ফলের ছবি দিন।"],
+    unknown: ["চেনা যায়নি", "ছবিটা শিম বা লাউয়ের মনে হচ্ছে, কিন্তু কী হয়েছে তা অ্যাপ নিশ্চিত হয়ে বলতে পারছে না। তাই কোনো রোগের নাম দেখানো হলো না। গাছটা কী জানলে নিচে বেছে দিন, অ্যাপ আবার দেখবে।"],
+    unknownNamed: ["চেনা যায়নি", "অ্যাপ যে দশ ধরনের ছবি চেনে, তার কোনোটার সাথে ভালোভাবে মেলেনি। তাই কোনো রোগের নাম দেখানো হলো না। এটা অন্য রোগও হতে পারে। আরও পরিষ্কার ছবি দিন, অথবা কৃষি কর্মকর্তাকে দেখান।"],
+    mismatch: (name, of) => [`এটা ${of} ছবি মনে হচ্ছে না`, `আপনি ${name} বেছেছেন, কিন্তু ছবিটা অ্যাপের কাছে ${of} মতো লাগছে না। অন্য গাছটা বেছে দেখুন, অথবা আরেকটা ছবি দিন।`],
     signs: "লক্ষণ", now: "প্রতিকার: এখন যা করবেন", next: "করণীয়: যেন আবার না হয়", todo: "করণীয়", looks: "দেখতে যেমন", more: "লক্ষণ, প্রতিকার ও করণীয়", sources: "তথ্যের উৎস:", confirm: "এটা একটা ছবি দেখে কম্পিউটারের অনুমান, পরীক্ষাগারের ফল নয়। ওষুধ দেওয়া বা গাছ তোলার আগে স্থানীয় কৃষি কর্মকর্তাকে জিজ্ঞেস করুন, অথবা কৃষি কল সেন্টারে ১৬১২৩ নম্বরে ফোন করুন।",
-    classesTitle: "অ্যাপ যা চিনতে পারে", classesLead: "দুই ফসলের দশ ধরনের ছবি। অন্য গাছ বা অন্য রোগ হলে ভুল উত্তর আসবে, অথবা “নিশ্চিত নয়” দেখাবে।",
+    classesTitle: "অ্যাপ যা চিনতে পারে", classesLead: "দুই ফসলের দশ ধরনের ছবি। এই ফসলের অন্য রোগ হলে “চেনা যায়নি” দেখাতে পারে, আবার ভুল নামও আসতে পারে।",
     aboutTitle: "অ্যাপ সম্পর্কে", speedTitle: "এই ফোনে গতি মাপুন", speedLead: "একটা নমুনা ছবি ৫০ বার পরীক্ষা করে কত সময় লাগে দেখায়। phone অনুযায়ী এক থেকে চার মিনিট লাগতে পারে।",
     speedRun: "গতি মাপা শুরু করুন", speedBusy: (i, n) => `চলছে: ${bnNum(n)}-এর মধ্যে ${bnNum(i)}`, speedCopy: "ফলাফল কপি করুন", copied: "কপি হয়েছে",
     about: `
 <p>শিম ও লাউয়ের ৫,৩৩৩টা ছবি দেখে অ্যাপ যা শিখেছে, আপনার ছবি তার সাথে মিলিয়ে দেখে। এর ২,৯১৬টা আমাদের সংগ্রহের, ২,৪১৭টা অন্য তিন দলের তোলা। ভেতরে আছে ConvNeXt-Tiny নামের একটা neural network, যা ব্রাউজারের ভেতরেই চলে। কোনো ছবি কোথাও পাঠানো হয় না।</p>
 <h2>কতবার ঠিক বলে?</h2>
 <table>
-<tr><th>ছবি</th><th>ঠিক উত্তর</th></tr>
-<tr><td>শেখার ছবির একই সংগ্রহের পরীক্ষার ছবি</td><td>৫৯০-এর মধ্যে ৫৯০</td></tr>
-<tr><td>অন্য দুই দলের তোলা শিম পাতার ছবি</td><td>১,৭০৮-এর মধ্যে ১,৩৩৩</td></tr>
-<tr><td>অন্য দুই দলের তোলা লাউ পাতার ছবি</td><td>১,৭২৪-এর মধ্যে ১,৩৫৭</td></tr>
+<tr><th>প্রতি ১০০টা ছবি</th><th>ঠিক</th><th>ভুল</th><th>চেনা যায়নি</th></tr>
+<tr><td>আমাদের সংগ্রহের (৫৯০টা পরীক্ষার ছবি)</td><td>১০০</td><td>০</td><td>০</td></tr>
+<tr><td>অন্য দলের (৩,৪৩২টা পাতার ছবি)</td><td>৫২</td><td>৬</td><td>৪২</td></tr>
+<tr><td>একই ছবি, গাছের নাম বলে দিলে</td><td>৭৫</td><td>৬</td><td>১৯</td></tr>
 </table>
-<p>প্রতিটা দলের ছবি এমন model দিয়ে পরীক্ষা করা হয়েছে, যেটা ওই দলের ছবি আগে কখনো দেখেনি। চার দলের তিনটার জন্য এটা ছিল একই নিয়মে শেখানো আরেকটা model, যার শেখার ছবিতে ওই দলের ছবি ছিল না। গাছের নাম বলে দিলে এই ছবিগুলোর প্রতি ১০০টা উত্তরের ৯০টা ঠিক হয়েছে, না বললে ৭৮টা।</p>
-<p>সবচেয়ে কাছের মিল ওই রোগের স্বাভাবিক মিলের চেয়ে দুর্বল হলে অ্যাপ “নিশ্চিত নয়” বলে। অন্য দলগুলোর ছবিতে এই সতর্কতা প্রতি ১০০টা ভুল উত্তরের ৯২টা ধরেছে, তবে প্রতি ১০০টা ঠিক উত্তরের ৭১টাতেও এটা দেখিয়েছে। সব মিলিয়ে ওই ছবিগুলোর প্রতি ৪টার ৩টাতেই “নিশ্চিত নয়” এসেছে। অন্য জিনিসের ২০০টা সাধারণ ছবির সবগুলোতেই এই সতর্কতা এসেছে।</p>
+<p>অন্তত ৭০% নিশ্চিত হলে তবেই অ্যাপ নাম বলে। সীমাটা অন্য দলের ছবি দেখেই ঠিক করা, যাতে সেখানে দেখানো প্রতি দশটা নামের নয়টা ঠিক হয়। প্রতিটা দলের ছবি এমন model দিয়ে পরীক্ষা করা হয়েছে, যেটা ওই দলের ছবি আগে কখনো দেখেনি। চার দলের তিনটার জন্য এটা ছিল একই নিয়মে শেখানো আরেকটা model, যার শেখার ছবিতে ওই দলের ছবি ছিল না।</p>
+<p>তার আগে অ্যাপ দেখে, ছবিটা আদৌ শিম বা লাউয়ের কি না। অন্য গাছ আর অন্য জিনিসের ১,১৮৮টা ছবির ১,১৬৩টা অ্যাপ ফিরিয়ে দিয়েছে। ভুল করে নাম দিয়েছে ২০টায়, তার ১৭টাই সাদা কাগজে রাখা অন্য গাছের একটা পাতার ছবি (এমন ছবি ছিল ২৩৮টা)। আমাদের ৫৯০টা পরীক্ষার ছবির ১টা আর অন্য দলের ৪৮টা ছবির ৩টাও অ্যাপ ফিরিয়ে দিয়েছে।</p>
 <p>শিম (ফল), লাউ (ফল), হ্যালো ব্লাইট আর ধূসর ছাতা রোগ অন্য দলের ছবি দিয়ে পরীক্ষা করা হয়নি।</p>
 <h2>রঙের মানে কী</h2>
 <p>ছবির নিচের দাগটা টানলে দেখা যায়, কোন জায়গাগুলো দেখে অ্যাপ এই উত্তর দিয়েছে (LayerCAM)। map-টা মোটা দাগের, মাত্র ৭ × ৭ ঘরের। উত্তর ঠিক হলেও পেছনের অংশ উজ্জ্বল দেখাতে পারে। তাই এটাকে ইঙ্গিত ধরুন, প্রমাণ নয়।</p>
 <h2>ছবি ও পরামর্শ কোথা থেকে</h2>
-<p>ছবি: লেখকদের dataset, <a href="https://doi.org/10.17632/w63d7xnrj5">doi:10.17632/w63d7xnrj5</a>। এতে <a href="https://doi.org/10.17632/3km9d246z2.3">Mojumdar et al.</a>-এর শিমের ছবিও আছে (CC BY 4.0)। অন্য দলের ছবি Mendeley Data থেকে (CC BY 4.0): শেখা ও পরীক্ষার জন্য <a href="https://doi.org/10.17632/n67gctmjyj.3">n67gctmjyj</a>, <a href="https://doi.org/10.17632/hvz9xh7c9t.3">hvz9xh7c9t</a>, <a href="https://doi.org/10.17632/ykvcrjffzd.1">ykvcrjffzd</a>, শুধু পরীক্ষার জন্য <a href="https://doi.org/10.17632/6m8ms6ptd4.1">6m8ms6ptd4</a>।</p>
+<p>ছবি: লেখকদের dataset, <a href="https://doi.org/10.17632/w63d7xnrj5">doi:10.17632/w63d7xnrj5</a>। এতে <a href="https://doi.org/10.17632/3km9d246z2.3">Mojumdar et al.</a>-এর শিমের ছবিও আছে (CC BY 4.0)। অন্য দলের ছবি Mendeley Data থেকে (CC BY 4.0): শেখা ও পরীক্ষার জন্য <a href="https://doi.org/10.17632/n67gctmjyj.3">n67gctmjyj</a>, <a href="https://doi.org/10.17632/hvz9xh7c9t.3">hvz9xh7c9t</a>, <a href="https://doi.org/10.17632/ykvcrjffzd.1">ykvcrjffzd</a>, শুধু পরীক্ষার জন্য <a href="https://doi.org/10.17632/6m8ms6ptd4.1">6m8ms6ptd4</a>। শিম বা লাউ কি না, সেই যাচাই শেখানো হয়েছে অন্য গাছ আর জিনিসের ছবি দিয়ে: Flavia, TensorFlow Datasets-এর cassava, iNaturalist 2021 আর COCO।</p>
 <p>লক্ষণ, প্রতিকার ও করণীয়: কৃষি সম্প্রসারণ অধিদপ্তরের কৃষকের জানালা, কৃষি তথ্য সার্ভিসের কৃষিকথা, বাংলাদেশে শিমের রোগ নিয়ে একটা গবেষণা পর্যালোচনা আর কয়েকটা বিশ্ববিদ্যালয়ের কৃষি পাতা থেকে নেওয়া। প্রতিটা রোগের নিচে link আছে। কৃষি কর্মকর্তা রোগ নিশ্চিত করার পরে কোন ধরনের ওষুধ লাগতে পারে, অ্যাপ শুধু সেটুকু বলে; কীটনাশক বা ছত্রাকনাশকের মাত্রা কখনো বলে না।</p>
 <p>গবেষণার code: <a href="https://github.com/mdnafijulislam/bean-paper">github.com/mdnafijulislam/bean-paper</a>।</p>`,
   },

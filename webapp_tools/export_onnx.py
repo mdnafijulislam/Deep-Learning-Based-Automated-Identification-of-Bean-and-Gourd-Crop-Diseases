@@ -7,6 +7,7 @@ The checkpoint comes from notebook 14 of https://github.com/mdnafijulislam/bean-
 
     logits  (1, 10)        class scores
     cams    (1, 10, 7, 7)  LayerCAM of every class, before scaling to [0, 1]
+    scope   (1,)           above 0: the photo shows hyacinth bean or bottle gourd (scope_check.py)
 
 LayerCAM needs the gradient of a class score with respect to a 7 x 7 feature map. Here that map is the output of the last
 stage. (On our test photos the maps of the last depthwise convolution often sat on the border of the photo, and blurring the
@@ -39,14 +40,16 @@ RUNTIME, RUNTIME_VERSION = Path(__file__).resolve().parents[1] / "docs/vendor/or
 
 
 class WithLayerCAM(nn.Module):
-    """uint8 NHWC image -> (logits, LayerCAM of all classes)."""
+    """uint8 NHWC image -> (logits, LayerCAM of all classes, bean-or-gourd score)."""
 
-    def __init__(self, net: nn.Module, mean, std):
+    def __init__(self, net: nn.Module, mean, std, scope: dict):
         super().__init__()
         assert isinstance(net.norm_pre, nn.Identity) and isinstance(net.head.pre_logits, nn.Identity), "unexpected ConvNeXt layout"
         self.body, self.norm, self.fc = nn.Sequential(net.stem, net.stages), net.head.norm, net.head.fc
         self.register_buffer("mean", torch.tensor(mean).view(1, 3, 1, 1) * 255)
         self.register_buffer("std", torch.tensor(std).view(1, 3, 1, 1) * 255)
+        self.register_buffer("scope_weight", torch.tensor(scope["weight"]).view(1, -1))
+        self.register_buffer("scope_bias", torch.tensor([scope["bias"]]))
 
     def forward(self, image: torch.Tensor):
         a = self.body((image.permute(0, 3, 1, 2).float() - self.mean) / self.std)      # target layer, (1, 768, 7, 7)
@@ -54,12 +57,14 @@ class WithLayerCAM(nn.Module):
         d = x - x.mean(-1, keepdim=True)                                               # layer norm, written out
         inv = 1 / torch.sqrt((d * d).mean(-1, keepdim=True) + self.norm.eps)
         z = d * inv
-        logits = self.fc(z * self.norm.weight + self.norm.bias)
+        f = z * self.norm.weight + self.norm.bias
+        logits = self.fc(f)
+        scope = (f * self.scope_weight).sum(-1) / torch.sqrt((f * f).sum(-1)) + self.scope_bias
         # d logit_c / d a: back through the linear layer, the layer norm and the mean over 49 positions; same at all positions
         g = self.fc.weight * self.norm.weight                                          # (10, 768)
         g = inv * (g - g.mean(-1, keepdim=True) - z * (g * z).mean(-1, keepdim=True)) / 49
         cams = F.relu(torch.matmul(F.relu(g), a.flatten(2)[0])).view(1, -1, 7, 7)
-        return logits, cams
+        return logits, cams, scope
 
 
 def autograd_layercam(net: nn.Module, x: torch.Tensor) -> np.ndarray:
@@ -108,12 +113,15 @@ def main():
     net.load_state_dict(ck["state_dict"])
     net.eval()
     cfg, classes = ck["data_config"], list(ck["classes"])
-    wrap = WithLayerCAM(net, cfg["mean"], cfg["std"]).eval()
+    scope = json.loads((Path(__file__).resolve().parent / "scope_weights.json").read_text())
+    wrap = WithLayerCAM(net, cfg["mean"], cfg["std"], scope).eval()
 
     img = torch.randint(0, 256, (1, 224, 224, 3), dtype=torch.uint8, generator=torch.Generator().manual_seed(1))
     x = (img.permute(0, 3, 1, 2).float() / 255 - torch.tensor(cfg["mean"]).view(1, 3, 1, 1)) / torch.tensor(cfg["std"]).view(1, 3, 1, 1)
     with torch.no_grad():
-        logits, cams = wrap(img)
+        logits, cams, score = wrap(img)
+        f = F.normalize(net.forward_head(net.forward_features(x), pre_logits=True))[0]
+        assert abs(float(score[0]) - float(f @ torch.tensor(scope["weight"])) - scope["bias"]) < 1e-3
         ref = net(x)
     err_logit = float((logits - ref).abs().max())
     ref_cam = autograd_layercam(net, x)
@@ -124,7 +132,7 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     path = out / FILE
-    torch.onnx.export(wrap, (img,), str(path), input_names=["image"], output_names=["logits", "cams"], opset_version=18,
+    torch.onnx.export(wrap, (img,), str(path), input_names=["image"], output_names=["logits", "cams", "scope"], opset_version=18,
                       dynamo=True, external_data=False)
     size32 = path.stat().st_size
     model = onnx.load(str(path))

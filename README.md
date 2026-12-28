@@ -12,15 +12,17 @@ The folder `docs/` is a complete static website: no build step. (GitHub Pages ca
 | Path in `docs/` | What |
 | --- | --- |
 | `index.html`, `app.css`, `js/app.js`, `js/text.js` | Pages, style, behaviour, Bangla and English texts |
-| `js/classes.js` | The ten classes with symptoms, remedies, prevention and their sources, and the confidence limit of each class |
+| `js/classes.js` | The ten classes with symptoms, remedies, prevention and their sources |
+| `js/decide.js` | The rule for what the app says: a recognised class, “not recognised”, or “no bean or gourd found” |
+| `js/report.js` | The report as a PDF file, made in the browser |
 | `js/image.js` | Photo preparation, the same steps as in training |
 | `js/worker.js` | Loads and runs the model in the background |
-| `model/` | ConvNeXt-T (notebook 14 of the training code, seed 42) with LayerCAM as one ONNX file, and its details |
+| `model/` | ConvNeXt-T (notebook 14 of the training code, seed 42) with LayerCAM and the bean-or-gourd check as one ONNX file, and its details |
 | `vendor/` | onnxruntime-web 1.31.1 (MIT) |
 | `fonts/` | Anek Bangla (SIL Open Font License) |
 | `sw.js` | Keeps the app for use without internet; raise `VERSION` after every change |
 
-`webapp_tools/` holds the export of the model (`export_onnx.py`), the confidence limits (`threshold.py`) and the checks and
+`webapp_tools/` holds the export of the model (`export_onnx.py`), the training of the bean-or-gourd check (`scope_check.py`) and the checks and
 measurements in a real browser (`check_app.py`), with their results in `results/`.
 
 The training code is at <https://github.com/mdnafijulislam/bean-paper>. An earlier Flask version of this app, with another

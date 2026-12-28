@@ -1,8 +1,8 @@
 // Keeps the app's own files for use without internet. The model and the runtime are stored by js/worker.js.
 // Raise VERSION whenever a file below changes.
-const VERSION = "2026-12-28-1", NAME = `agrovision-app-${VERSION}`;
+const VERSION = "2026-12-28-2", NAME = `agrovision-app-${VERSION}`;
 const IDS = ["Bacterial_Pathogen", "Bean_Halo_Blight", "Bean_Healthy", "Bean_No_Disease", "Bean_Yellow_Mosaic", "Gourd_Blossom_Rot", "Gourd_Downy_Mildew", "Gourd_Gray_Mold", "Gourd_Healthy", "Gourd_Healthy_Leaf"];
-const FILES = ["./", "app.css", "js/app.js", "js/classes.js", "js/text.js", "js/image.js", "js/worker.js", "model/model.json", "manifest.webmanifest",
+const FILES = ["./", "app.css", "js/app.js", "js/classes.js", "js/text.js", "js/image.js", "js/decide.js", "js/report.js", "js/worker.js", "model/model.json", "manifest.webmanifest",
   "vendor/ort.wasm.min.mjs", "vendor/ort-wasm-simd-threaded.mjs", "fonts/anek-bangla-bengali-wght-normal.woff2", "fonts/anek-bangla-latin-wght-normal.woff2",
   "icons/icon-192.png", ...IDS.map((i) => `samples/${i}.jpg`)];
 
