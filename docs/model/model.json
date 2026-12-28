@@ -14,9 +14,9 @@
   "Gourd_Healthy_Leaf"
  ],
  "file": "convnext_layercam.onnx",
- "bytes": 29617960,
- "float32_bytes": 112082968,
- "sha256": "ac50a3e90931f146ec9551c781eaf97f87340bdaf8850ab173871e1cff55d533",
+ "bytes": 29626468,
+ "float32_bytes": 112091476,
+ "sha256": "a88b86d0de3b2cab049b5ad144769c2ae66ad4cdf81ec4577b426616cd60ad2b",
  "runtime_version": "1.31.1",
  "runtime_bytes": 14848852
 }

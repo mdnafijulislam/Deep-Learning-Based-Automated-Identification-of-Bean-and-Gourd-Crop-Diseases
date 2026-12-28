@@ -1,13 +1,13 @@
 """Checks and measurements of the web app in a real browser (Chromium, driven by Playwright).
 
     python webapp_tools/check_app.py accuracy TEST_PHOTOS predictions.csv.gz       # all test photos through the app
-    python webapp_tools/check_app.py scope    PHOTOS photos.csv                    # photos of other plants and things
+    python webapp_tools/check_app.py scope    photos.csv                           # other plants, things, other teams' photos
     python webapp_tools/check_app.py speed                                         # time, start, memory, download size
     python webapp_tools/check_app.py offline                                       # second visit without network
-    python webapp_tools/check_app.py screens  OUT PHOTO UNSURE_PHOTO               # phone screens for the paper
+    python webapp_tools/check_app.py screens  OUT PHOTO UNKNOWN_PHOTO              # phone screens for the paper
 
 TEST_PHOTOS holds the original files named <image_id>.<ext>; predictions.csv.gz is the file written by notebook 14
-of the training code for the app model (ConvNeXt-T, seed 42). Results go to webapp_tools/results/. Set CHROMIUM to use an installed browser.
+of the training code for the app model (ConvNeXt-T, seed 42). photos.csv has the columns path and kind. Results go to webapp_tools/results/. Set CHROMIUM to use an installed browser.
 Run "speed" alone on an idle computer.
 """
 
@@ -20,11 +20,11 @@ import http.server
 import json
 import os
 import platform
-import re
 import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import unquote
 
 import numpy as np
 import onnx
@@ -40,32 +40,29 @@ CLASSES = ["Bacterial_Pathogen", "Bean_Halo_Blight", "Bean_Healthy", "Bean_No_Di
 READY = "() => window.agrovision && window.agrovision.startup"
 CHECK = """async (url) => {
   const a = window.agrovision, r = await a.classify(a.pixelsOf(await a.decode(await (await fetch(url)).blob())));
-  return r.probs;
+  return [r.state, r.best, r.scope, ...r.probs];
 }"""
 
 
-def limits() -> np.ndarray:
-    """Limit of each class below which the app says it is not sure."""
-    found = dict(re.findall(r'id: "(\w+)".*?limit: ([\d.]+)', (ROOT / "docs/js/classes.js").read_text(encoding="utf-8")))
-    return np.array([float(found[c]) for c in CLASSES])
-
-
 class Handler(http.server.SimpleHTTPRequestHandler):
-    """Serves the app at / and the photos at /photos/."""
+    """Serves the app at / and the photos at /photos/<file name>."""
 
-    photos: Path | None = None
+    photos: dict = {}
 
     def translate_path(self, path):
-        if path.startswith("/photos/") and self.photos:
-            return str(self.photos / Path(path.split("?")[0]).name)
+        if path.startswith("/photos/"):
+            return self.photos.get(unquote(path[8:].split("?")[0]), "")
         return super().translate_path(path)
 
     def log_message(self, *a):
         pass
 
 
-def serve(photos=None):
-    handler = type("H", (Handler,), {"photos": photos and Path(photos).resolve()})
+def serve(photos=()):
+    """photos: files to serve, or a folder."""
+    files = [f for f in Path(photos).iterdir()] if isinstance(photos, (str, Path)) else [Path(f) for f in photos]
+    handler = type("H", (Handler,), {"photos": {f.name: str(f.resolve()) for f in files}})
+    assert len(handler.photos) == len(files), "two photos have the same name"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=str(ROOT / "docs")))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_port}/"
@@ -76,9 +73,10 @@ def launch(p):
     return p.chromium.launch(**({"executable_path": exe} if exe else {}))
 
 
-def run_photos(photos, files, workers=3) -> np.ndarray:
-    """Ten probabilities per photo, computed by the app itself."""
-    srv, url = serve(photos)
+def run_photos(files, workers=3) -> tuple[pd.DataFrame, np.ndarray]:
+    """What the app says about every photo (state, class, bean-or-gourd score) and its ten probabilities."""
+    srv, url = serve(files)
+    names = [Path(f).name for f in files]
 
     def part(chunk):
         with sync_playwright() as p:
@@ -90,13 +88,13 @@ def run_photos(photos, files, workers=3) -> np.ndarray:
             b.close()
         return res
 
-    chunks = [files[i::workers] for i in range(workers)]
-    out = [None] * len(files)
+    out = [None] * len(names)
     with ThreadPoolExecutor(workers) as ex:
-        for i, res in enumerate(ex.map(part, chunks)):
+        for i, res in enumerate(ex.map(part, [names[i::workers] for i in range(workers)])):
             out[i::workers] = res
     srv.shutdown()
-    return np.array(out)
+    said = pd.DataFrame({"state": [r[0] for r in out], "app_pred": [CLASSES[r[1]] for r in out], "scope": np.round([r[2] for r in out], 3)})
+    return said, np.array([r[3:] for r in out])
 
 
 def accuracy(args):
@@ -105,31 +103,26 @@ def accuracy(args):
     names = {Path(f).stem: f for f in sorted(os.listdir(args.photos))}
     ids = [i for i in ref.index if i in names][:args.limit]
     print(f"{len(ids)} of {len(ref)} test photos found")
-    probs = run_photos(args.photos, [names[i] for i in ids])
+    said, probs = run_photos([Path(args.photos) / names[i] for i in ids])
     ref = ref.loc[ids]
     old = ref[[f"p_{c}" for c in CLASSES]].to_numpy()
     pred, y = probs.argmax(1), ref["label"].map(CLASSES.index).to_numpy()
-    df = pd.DataFrame({"image_id": ids, "label": ref["label"].to_numpy(), "app_pred": [CLASSES[k] for k in pred],
-                       "app_confidence": probs.max(1).round(5), "notebook_pred": ref["pred"].to_numpy(),
-                       "notebook_confidence": old.max(1).round(5)})
-    df.to_csv(OUT / "app_test_predictions.csv", index=False)
-    sure = probs.max(1) >= limits()[pred]
+    pd.DataFrame({"image_id": ids, "label": ref["label"].to_numpy(), **said, "app_confidence": probs.max(1).round(5),
+                  "notebook_pred": ref["pred"].to_numpy(), "notebook_confidence": old.max(1).round(5)}).to_csv(OUT / "app_test_predictions.csv", index=False)
+    shown = (said["state"] == "ok").to_numpy()
     return {"photos": len(ids), "app_correct": int((pred == y).sum()), "notebook_correct": int((old.argmax(1) == y).sum()),
             "same_class_as_notebook": int((pred == old.argmax(1)).sum()),
             "confidence_difference_median": float(np.median(np.abs(probs.max(1) - old.max(1)))),
             "confidence_difference_max": float(np.abs(probs.max(1) - old.max(1)).max()),
-            "limits": dict(zip(CLASSES, limits())), "warned": int((~sure).sum()), "correct_without_warning": int((pred == y)[sure].sum())}
+            "shown": int(shown.sum()), "shown_correct": int((pred == y)[shown].sum()), "states": said["state"].value_counts().to_dict()}
 
 
 def scope(args):
-    t = pd.read_csv(args.table, dtype=str)
-    t = t[[os.path.exists(Path(args.photos) / f) for f in t["file"]]]
-    probs = run_photos(args.photos, list(t["file"]))
-    pred = probs.argmax(1)
-    t = t.assign(app_pred=[CLASSES[k] for k in pred], app_confidence=probs.max(1).round(5), warned=probs.max(1) < limits()[pred])
-    t.drop(columns=["thumb"], errors="ignore").to_csv(OUT / "out_of_scope_predictions.csv", index=False)
-    return {"limits": dict(zip(CLASSES, limits())), "photos": len(t), "warned": int(t["warned"].sum()),
-            **{k: {"photos": len(g), "warned": int(g["warned"].sum())} for k, g in t.groupby("kind")}}
+    t = pd.read_csv(args.table)
+    said, probs = run_photos(list(t["path"]))
+    t = pd.DataFrame({"file": t["path"].map(lambda f: Path(f).name), "kind": t["kind"], **said, "app_confidence": probs.max(1).round(5)})
+    t.to_csv(OUT / "scope_predictions.csv", index=False)
+    return {k: {"photos": len(g), **g["state"].value_counts().to_dict()} for k, g in t.groupby("kind")}
 
 
 def app_files():
@@ -235,7 +228,7 @@ def offline(args):
 
 
 def screens(args):
-    """Phone screens for the paper (English, 3 pixels per CSS pixel): upload, result, advice and warning."""
+    """Phone screens for the paper (English, 3 pixels per CSS pixel): upload, result, advice and not recognised."""
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     srv, url = serve()
@@ -245,21 +238,20 @@ def screens(args):
         page.goto(url + "?lang=en")
         page.wait_for_function(READY, timeout=60000)
         page.wait_for_timeout(500)
-        page.evaluate("() => scrollTo(0, Math.max(...[...document.querySelectorAll('#intro .btn, .btn')].map((b) => b.getBoundingClientRect().bottom)) + scrollY - innerHeight + 16)")
-        page.wait_for_timeout(300)
         page.screenshot(path=out / "upload.png")
 
-        def show(name, photo, wipe, top="#page-check", gap=0):
+        def show(name, photo, top, gap=0):
+            page.evaluate("() => { location.hash = '#check'; }")
             page.set_input_files("#gallery", photo)
-            page.wait_for_selector("#wipeRow:not([hidden])")
+            page.wait_for_selector("#side:not([hidden])")
             page.wait_for_timeout(1500)
-            page.evaluate("(v) => { const w = document.getElementById('wipe'); w.value = v; w.dispatchEvent(new Event('input')); }", wipe)
             page.evaluate("([q, gap]) => scrollTo(0, document.querySelector(q).getBoundingClientRect().top + scrollY - gap)", [top, gap])
             page.wait_for_timeout(300)
             page.screenshot(path=out / f"{name}.png")
             return page.inner_text(".verdict").split("\n")
 
-        res = {"result": show("result", args.photo, 50), "advice": show("advice", args.photo, 50, ".facts", 10), "warning": show("warning", args.unsure, 0)}
+        res = {"result": show("result", args.photo, "#page-result"), "advice": show("advice", args.photo, "#facts", 10),
+               "unknown": show("unknown", args.unknown, "#page-result")}
         b.close()
     srv.shutdown()
     return res
@@ -273,7 +265,6 @@ def main():
     a.add_argument("predictions")
     a.add_argument("--limit", type=int)
     s = sub.add_parser("scope")
-    s.add_argument("photos")
     s.add_argument("table")
     v = sub.add_parser("speed")
     v.add_argument("--runs", type=int, default=100)
@@ -281,7 +272,7 @@ def main():
     c = sub.add_parser("screens")
     c.add_argument("out")
     c.add_argument("photo", help="photo for the result and advice screens")
-    c.add_argument("unsure", help="photo for the warning screen")
+    c.add_argument("unknown", help="photo for the screen \"not recognised\"")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     res = {"accuracy": accuracy, "scope": scope, "speed": speed, "offline": offline, "screens": screens}[args.what](args)

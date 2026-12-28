@@ -1,7 +1,7 @@
 // Runs the model off the main thread, so the page stays responsive. Everything happens on the device.
 import * as ort from "../vendor/ort.wasm.min.mjs";
 import { prepare, upsampleMap, INPUT } from "./image.js";
-import { CLASSES } from "./classes.js";
+import { decide } from "./decide.js";
 
 const base = new URL("../", import.meta.url);
 let session = null;
@@ -64,10 +64,9 @@ onmessage = async ({ data: job }) => {
     const out = await session.run({ image: new ort.Tensor("uint8", input.data, [1, INPUT, INPUT, 3]) });
     const t2 = performance.now();
     const probs = softmax(out.logits.data);
-    // Naming the crop only hides the classes of the other crop; the probabilities stay those of all ten classes.
-    const order = probs.map((p, i) => i).filter((i) => !job.crop || CLASSES[i].crop === job.crop).sort((a, b) => probs[b] - probs[a]);
-    const map = upsampleMap(out.cams.data.subarray(order[0] * 49, order[0] * 49 + 49), input.turned);
-    postMessage({ type: "result", id: job.id, order, probs, map, prepareMs: t1 - t0, modelMs: t2 - t1, mapMs: performance.now() - t2 }, [map.buffer]);
+    const scope = out.scope.data[0], answer = decide(probs, scope, job.crop);
+    const map = upsampleMap(out.cams.data.subarray(answer.best * 49, answer.best * 49 + 49), input.turned);
+    postMessage({ type: "result", id: job.id, ...answer, probs, scope, map, prepareMs: t1 - t0, modelMs: t2 - t1, mapMs: performance.now() - t2 }, [map.buffer]);
   } catch (e) {
     postMessage({ type: "error", id: job.id, message: String(e) });
   }

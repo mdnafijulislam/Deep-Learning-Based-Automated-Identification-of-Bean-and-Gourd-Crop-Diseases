@@ -1,16 +1,16 @@
 import { CLASSES, SOURCES } from "./classes.js";
 import { TEXT, bnNum } from "./text.js";
 import { modelSquare } from "./image.js";
+import { makeReport } from "./report.js";
 
 const $ = (id) => document.getElementById(id);
 const stored = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const asked = new URLSearchParams(location.search).get("lang");
 let lang = asked in TEXT ? asked : stored("lang") in TEXT ? stored("lang") : "bn";
 let t = TEXT[lang];
-let progress = 0, state = "loading", startup = null, last = null, photo = null, jobs = 0;
+let progress = 0, state = "loading", startup = null, last = null, photo = null, crop = "", checking = false, jobs = 0;
 const waiting = new Map();
 const num = (x) => (lang === "bn" ? bnNum(x) : String(x));
-const cropChoice = () => document.querySelector("[name=crop]:checked").value;
 
 // ---------------------------------------------------------------- model worker
 const worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
@@ -31,10 +31,11 @@ export function classify(img, crop = "") {
   });
 }
 
-function showLoad() {
-  $("load").textContent = state === "failed" ? t.loadFail
-    : state === "ready" ? (navigator.serviceWorker?.controller || self.caches ? t.ready : t.readyOnline)
-      : t.loading(Math.round(progress * 100));
+function showLoad(bad = "") {
+  const text = state === "failed" ? t.loadFail : state === "ready" ? (navigator.serviceWorker?.controller || self.caches ? t.ready : t.readyOnline) : t.loading(Math.round(progress * 100));
+  $("load").textContent = bad || text;
+  $("load").classList.toggle("bad", !!bad || state === "failed");
+  if (checking) say(state === "ready" ? t.busy : text);
 }
 
 // ---------------------------------------------------------------- photo
@@ -54,30 +55,29 @@ async function decode(blob) {
 }
 const pixelsOf = (c) => c.getContext("2d").getImageData(0, 0, c.width, c.height);
 
+/** A new photo: show it on the result page and check it. Nothing from the photo before is kept, the named crop included. */
 async function open(blob) {
-  $("result").hidden = true; $("intro").hidden = true; $("tips").hidden = true; $("wipeRow").hidden = true;
-  $("map").hidden = $("seam").hidden = true;
-  say(t.busy);
-  try { photo = await decode(blob); } catch { photo = null; last = null; $("photo").hidden = true; $("frame").classList.add("empty"); $("intro").hidden = false; return say(t.badFile); }
+  let next;
+  try { next = await decode(blob); } catch { return showLoad(t.badFile); }
+  photo = next; last = null; crop = "";
   const s = modelSquare(photo.width, photo.height), p = $("photo"), g = p.getContext("2d");
   g.imageSmoothingQuality = "high";
   g.drawImage(photo, s.x, s.y, s.side, s.side, 0, 0, p.width, p.height);
-  p.hidden = false; $("frame").classList.remove("empty");
-  $("page-check").scrollIntoView({ block: "start" });
+  $("side").hidden = $("wipeRow").hidden = $("map").hidden = $("seam").hidden = true;
+  if (location.hash === "#result") route(); else location.hash = "#result";
+  showLoad();
   await check();
 }
 
 async function check() {
-  if (!photo) return;
   const mine = photo;
-  say(t.busy);
+  checking = true; showLoad();
   try {
-    const r = await classify(pixelsOf(photo), cropChoice());
+    const r = await classify(pixelsOf(photo), crop);
     if (mine !== photo) return;
-    last = r; drawMap(r.map); showResult(); say("");
-    $("wipeRow").hidden = $("map").hidden = $("seam").hidden = false;
-    revealMap();
-  } catch (e) { console.error(e); say(state === "failed" ? t.loadFail : t.failed); }
+    checking = false; last = r; say(""); drawMap(r.map); showResult();
+    if (r.state === "ok") revealMap();
+  } catch (e) { console.error(e); checking = false; say(state === "failed" ? t.loadFail : t.failed); }
 }
 function say(msg) { $("busy").textContent = msg; $("busy").hidden = !msg; }
 
@@ -91,17 +91,22 @@ function facts(c, H = "h2") {
     ${c.note ? `<p class="fine-print">${c.note[lang]}</p>` : ""}${links ? `<p class="fine-print">${t.sources} ${links}</p>` : ""}`;
 }
 function showResult() {
-  const c = CLASSES[last.order[0]], sure = last.probs[last.order[0]] >= c.limit, box = $("result");
-  const kind = !sure ? "unsure" : c.healthy ? "fine" : "sick";
-  box.innerHTML = `
-    <div class="verdict ${kind}"><p>${t[kind]}</p>
-      <h1>${sure ? "" : `<small>${t.closest}</small>`}${c.name[lang]}</h1>
-      <small>${t.crop[c.crop]}, ${t.part[c.part]}</small></div>
-    ${sure ? "" : `<p class="warn">${c.healthy ? t.warnFine : t.warn}</p>`}
-    ${!sure && c.healthy ? "" : `<div class="facts">${facts(c)}</div>`}
-    <p class="fine-print">${t.confirm}</p>`;
-  box.hidden = false; $("intro").hidden = $("tips").hidden = true;
-  document.querySelector(".btn.main span").textContent = t.again;
+  const c = CLASSES[last.best], ok = last.state === "ok";
+  if (ok) {
+    $("result").innerHTML = `<div class="verdict ${c.healthy ? "fine" : "sick"}"><p>${c.healthy ? t.fine : t.sick}</p><h1>${c.name[lang]}</h1><small>${t.crop[c.crop]}, ${t.part[c.part]}</small></div>`;
+    $("facts").innerHTML = facts(c);
+  } else {
+    const [title, text] = last.state === "other" ? t.other_ : last.state === "mismatch" ? t.mismatch(t.crop[crop], t.of[crop]) : crop ? t.unknownNamed : t.unknown;
+    $("result").innerHTML = `<div class="verdict lost" role="alert"><h1>${title}</h1><p>${text}</p></div>`;
+  }
+  $("cropRow").hidden = last.state === "other";
+  $("cropAsk").textContent = ok ? t.cropFix : t.cropAsk;
+  document.querySelectorAll("[name=crop]").forEach((r) => { r.checked = r.value === (crop || (ok ? c.crop : "")); });
+  $("facts").hidden = $("pdf").hidden = $("confirm").hidden = !ok;
+  $("retry").hidden = ok;
+  $("again").classList.toggle("main", !ok);
+  $("wipeRow").hidden = $("map").hidden = $("seam").hidden = !ok;
+  $("side").hidden = false;
 }
 
 const RAMP = [[48, 18, 59, 30], [122, 42, 110, 120], [212, 72, 61, 165], [249, 142, 9, 185], [252, 238, 107, 205]];
@@ -133,7 +138,7 @@ function render() {
   $("lang").textContent = t.other;
   $("lang").lang = lang === "bn" ? "en" : "bn";
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
-  $("tips").innerHTML = t.tips.map((x) => `<li>${x}</li>`).join("");
+  $("tips").innerHTML = $("retry").innerHTML = t.tips.map((x) => `<li>${x}</li>`).join("");
   $("aboutText").innerHTML = t.about;
   $("strip").innerHTML = CLASSES.map((c, i) => `<button type="button" data-i="${i}"><img src="${sample(c)}" alt="" loading="lazy"><span>${c.name[lang]}</span></button>`).join("");
   $("classList").innerHTML = ["bean", "gourd"].map((crop) => `<h2>${t.crop[crop]}</h2><div class="kinds">${CLASSES.filter((c) => c.crop === crop).map((c) =>
@@ -141,21 +146,36 @@ function render() {
      <p class="part">${t.part[c.part]}</p><p>${c.look[lang]}</p></div>${c.healthy ? "" : `<details><summary>${t.more}</summary><div class="facts">${facts(c, "h4")}</div></details>`}</article>`).join("")}</div>`).join("");
   showLoad();
   if (last) showResult();
+  $("pdf").firstElementChild.textContent = t.pdf;
 }
 function route() {
-  const id = ["check", "classes", "about"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "check";
+  let id = ["check", "result", "classes", "about"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "check";
+  if (id === "result" && !photo) { id = "check"; history.replaceState(null, "", "#check"); }
   document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== `page-${id}`; });
-  document.querySelectorAll(".bar nav a").forEach((a) => { if (a.hash === "#" + id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll(".bar nav a").forEach((a) => { if (a.hash === (id === "result" ? "#check" : "#" + id)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   scrollTo(0, 0);
 }
 
 $("lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; t = TEXT[lang]; try { localStorage.setItem("lang", lang); } catch { /* private mode */ } render(); };
 for (const id of ["camera", "gallery"]) $(id).onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) open(f); };
 $("strip").onclick = async (e) => { const b = e.target.closest("button"); if (b) open(await (await fetch(sample(CLASSES[b.dataset.i]))).blob()); };
-document.querySelectorAll("[name=crop]").forEach((r) => { r.onchange = check; });
+document.querySelectorAll("[name=crop]").forEach((r) => { r.onchange = () => { crop = r.value; check(); }; });
 $("wipe").oninput = (e) => wipe(e.target.value);
-$("frame").ondragover = (e) => e.preventDefault();
-$("frame").ondrop = (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) open(f); };
+$("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) open(f); };
+$("pdf").onclick = async () => {
+  const b = $("pdf"), c = CLASSES[last.best];
+  b.setAttribute("aria-disabled", "true"); b.firstElementChild.textContent = t.pdfBusy;
+  try {
+    const file = await makeReport({ c, t, lang, photo: $("photo"), map: $("map"), sources: (c.src ?? []).map((k) => SOURCES[k][lang]) });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    b.firstElementChild.textContent = t.pdf;
+  } catch (e) { console.error(e); b.firstElementChild.textContent = t.pdfFail; }
+  b.removeAttribute("aria-disabled");
+};
 addEventListener("hashchange", route);
 
 // ---------------------------------------------------------------- speed test
