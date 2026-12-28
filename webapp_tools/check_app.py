@@ -2,12 +2,16 @@
 
     python webapp_tools/check_app.py accuracy TEST_PHOTOS predictions.csv.gz       # all test photos through the app
     python webapp_tools/check_app.py scope    photos.csv                           # other plants, things, other teams' photos
+    python webapp_tools/check_app.py originals manifest.csv PHOTOS ...             # every photo of the dataset through the upload button
+    python webapp_tools/check_app.py update   OLD_DOCS                             # visitors who still have files of an older version
     python webapp_tools/check_app.py speed                                         # time, start, memory, download size
     python webapp_tools/check_app.py offline                                       # second visit without network
     python webapp_tools/check_app.py screens  OUT PHOTO UNKNOWN_PHOTO              # phone screens for the paper
 
 TEST_PHOTOS holds the original files named <image_id>.<ext>; predictions.csv.gz is the file written by notebook 14
-of the training code for the app model (ConvNeXt-T, seed 42). photos.csv has the columns path and kind. Results go to webapp_tools/results/. Set CHROMIUM to use an installed browser.
+of the training code for the app model (ConvNeXt-T, seed 42). photos.csv has the columns path and kind. manifest.csv has the
+columns image_id, label and split. OLD_DOCS is docs/ of an older commit (git archive COMMIT docs). Results go to
+webapp_tools/results/. Set CHROMIUM to use an installed browser.
 Run "speed" alone on an idle computer.
 """
 
@@ -20,6 +24,7 @@ import http.server
 import json
 import os
 import platform
+import re
 import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -31,7 +36,9 @@ import onnx
 import onnx.utils
 import pandas as pd
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error, sync_playwright
+
+from stamp import is_stamped
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "webapp_tools" / "results"
@@ -63,6 +70,7 @@ def serve(photos=()):
     files = [f for f in Path(photos).iterdir()] if isinstance(photos, (str, Path)) else [Path(f) for f in photos]
     handler = type("H", (Handler,), {"photos": {f.name: str(f.resolve()) for f in files}})
     assert len(handler.photos) == len(files), "two photos have the same name"
+    assert is_stamped(), "docs/ has changed: run python webapp_tools/stamp.py"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=str(ROOT / "docs")))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_port}/"
@@ -123,6 +131,117 @@ def scope(args):
     t = pd.DataFrame({"file": t["path"].map(lambda f: Path(f).name), "kind": t["kind"], **said, "app_confidence": probs.max(1).round(5)})
     t.to_csv(OUT / "scope_predictions.csv", index=False)
     return {k: {"photos": len(g), **g["state"].value_counts().to_dict()} for k, g in t.groupby("kind")}
+
+
+def upload(page, photo) -> str:
+    """Give the page a photo as a user does and read the headline of the answer."""
+    page.evaluate("() => { document.getElementById('side').hidden = true; }")
+    page.set_input_files("#gallery", str(photo))
+    page.wait_for_selector("#side:not([hidden])", timeout=60000)
+    return page.inner_text(".verdict h1")
+
+
+def originals(args):
+    """Every original photo of the dataset, all classes, through the upload button."""
+    t = pd.read_csv(args.manifest).set_index("image_id")
+    files = {f.stem: f for d in args.photos for f in Path(d).iterdir()}
+    ids = [i for i in t.index if i in files][::args.every]
+    srv, url = serve()
+
+    def part(chunk):
+        with sync_playwright() as p:
+            b = launch(p)
+            page = b.new_context(reduced_motion="reduce").new_page()
+            page.goto(url + "?lang=en")
+            page.wait_for_function(READY, timeout=60000)
+            res = [upload(page, files[i]) for i in chunk]
+            b.close()
+        return res
+
+    said = [None] * len(ids)
+    with ThreadPoolExecutor(3) as ex:
+        for k, res in enumerate(ex.map(part, [ids[k::3] for k in range(3)])):
+            said[k::3] = res
+    with sync_playwright() as p:
+        b = launch(p)
+        page = b.new_page()
+        page.goto(url)
+        names = page.evaluate("async () => Object.fromEntries((await import(document.querySelector('script[type=module]').src.replace('app.js', 'classes.js'))).CLASSES.map((c) => [c.name.en, c.id]))")
+        b.close()
+    srv.shutdown()
+    d = pd.DataFrame({"image_id": ids, "label": t.loc[ids, "label"].to_numpy(), "split": t.loc[ids, "split"].to_numpy(), "answer": [names.get(s, s) for s in said]})
+    d.to_csv(OUT / "originals_answers.csv", index=False)
+    d["result"] = np.where(d["answer"] == d["label"], "right", np.where(d["answer"].isin(CLASSES), "wrong name", d["answer"]))
+    count = lambda g: {"photos": len(g), **g["result"].value_counts().to_dict()}  # noqa: E731
+    return {"all": count(d), "by_split": {k: count(g) for k, g in d.groupby("split")}, "by_class": {k: count(g) for k, g in d.groupby("label")}}
+
+
+def update(args):
+    """A visitor has an older version in the browser when a new one comes out: which version answers after each kind of visit?"""
+    new, old = str(ROOT / "docs"), str(Path(args.old).resolve())
+    photo = ROOT / "docs/samples/Bean_Halo_Blight.jpg"
+    assert is_stamped(), "docs/ has changed: run python webapp_tools/stamp.py"
+
+    class Site(Handler):
+        root, late = old, 0                                     # late: how many more times the server hands out the old worker.js
+
+        def __init__(self, *a, **k):
+            super().__init__(*a, directory=self.root, **k)
+
+        def send_head(self):
+            del self.headers["If-Modified-Since"]               # file times say nothing about which version is newer here
+            return super().send_head()
+
+        def translate_path(self, path):
+            if self.root == new and Site.late and "js/worker.js" in path:
+                Site.late -= 1
+                return str(Path(old) / "js/worker.js")
+            return super().translate_path(path)
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "max-age=600")    # as GitHub Pages
+            super().end_headers()
+
+    def settle(page):
+        """Wait until the page has stopped loading itself again and is ready."""
+        for _ in range(30):
+            try:
+                page.wait_for_timeout(1500)
+                page.wait_for_function(READY, timeout=30000)
+                v = page.evaluate("() => [document.documentElement.dataset.v ?? 'old', performance.timeOrigin]")
+                page.wait_for_timeout(2500)
+                if v == page.evaluate("() => [document.documentElement.dataset.v ?? 'old', performance.timeOrigin]"):
+                    return v[0]
+            except Error:                                       # the page went away while it was being asked
+                continue
+        raise RuntimeError("the page never settles")
+
+    res, now = {}, re.search(r'data-v="(\w+)"', (ROOT / "docs/index.html").read_text())[1]
+    for name in ("open again", "reload", "reload without cache", "reload without cache, server still sends an old file"):
+        Site.root, Site.late = old, 0
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{srv.server_port}/"
+        with sync_playwright() as p:
+            b = launch(p)
+            c = b.new_context()
+            page = c.new_page()
+            page.goto(url)
+            settle(page)
+            Site.root, Site.late = new, 2 if "old file" in name else 0
+            if name == "open again":
+                page.goto("about:blank")
+                page.goto(url)
+            elif name == "reload":
+                page.reload()
+            else:
+                c.new_cdp_session(page).send("Page.reload", {"ignoreCache": True})
+            version = settle(page)
+            res[name] = {"new_version": version == now, "answer": upload(page, photo), "caches": page.evaluate("() => caches.keys()")}
+            print(name, res[name], flush=True)
+            b.close()
+        srv.shutdown()
+    return res
 
 
 def app_files():
@@ -266,6 +385,12 @@ def main():
     a.add_argument("--limit", type=int)
     s = sub.add_parser("scope")
     s.add_argument("table")
+    g = sub.add_parser("originals")
+    g.add_argument("manifest")
+    g.add_argument("photos", nargs="+", help="folders with the original files")
+    g.add_argument("--every", type=int, default=1)
+    u = sub.add_parser("update")
+    u.add_argument("old")
     v = sub.add_parser("speed")
     v.add_argument("--runs", type=int, default=100)
     sub.add_parser("offline")
@@ -275,7 +400,7 @@ def main():
     c.add_argument("unknown", help="photo for the screen \"not recognised\"")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
-    res = {"accuracy": accuracy, "scope": scope, "speed": speed, "offline": offline, "screens": screens}[args.what](args)
+    res = {"accuracy": accuracy, "scope": scope, "originals": originals, "update": update, "speed": speed, "offline": offline, "screens": screens}[args.what](args)
     if args.what != "screens":
         (OUT / f"{args.what}.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))

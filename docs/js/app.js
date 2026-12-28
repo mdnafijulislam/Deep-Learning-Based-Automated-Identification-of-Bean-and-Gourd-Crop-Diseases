@@ -1,20 +1,41 @@
-import { CLASSES, SOURCES } from "./classes.js";
-import { TEXT, bnNum } from "./text.js";
-import { modelSquare } from "./image.js";
-import { makeReport } from "./report.js";
+import { CLASSES, SOURCES } from "./classes.js?v=c56b8dcd96de";
+import { TEXT, bnNum } from "./text.js?v=c56b8dcd96de";
+import { modelSquare } from "./image.js?v=c56b8dcd96de";
+import { makeReport } from "./report.js?v=c56b8dcd96de";
 
+const VERSION = "c56b8dcd96de";                       // written by webapp_tools/stamp.py, the same in every file
 const $ = (id) => document.getElementById(id);
 const stored = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const asked = new URLSearchParams(location.search).get("lang");
 let lang = asked in TEXT ? asked : stored("lang") in TEXT ? stored("lang") : "bn";
 let t = TEXT[lang];
-let progress = 0, state = "loading", startup = null, last = null, photo = null, crop = "", checking = false, jobs = 0;
+let progress = 0, state = "loading", startup = null, last = null, photo = null, crop = "", checking = false, jobs = 0, updated = false;
 const waiting = new Map();
 const num = (x) => (lang === "bn" ? bnNum(x) : String(x));
 
+// ---------------------------------------------------------------- one version of every file
+let cleaning = false;
+/** The browser mixed files of two versions of the app: throw away the stored ones, get all of them again and reload the page.
+    When that did not help, try again after a minute. */
+async function startClean(found) {
+  if (cleaning) return;
+  cleaning = true;
+  console.error(`app ${VERSION} met a file of version ${found}`);
+  state = "failed"; showLoad();
+  let last = Date.now();                                   // without storage: wait too, so that it can never go round in circles
+  try { last = +sessionStorage.getItem("clean"); sessionStorage.setItem("clean", Date.now()); } catch { /* storage is blocked */ }
+  await new Promise((r) => { setTimeout(r, Math.max(0, last + 60000 - Date.now())); });
+  for (const r of (await navigator.serviceWorker?.getRegistrations()) ?? []) await r.unregister();
+  for (const k of self.caches ? await caches.keys() : []) if (k.startsWith("agrovision-app-")) await caches.delete(k);
+  const scripts = ["app", "classes", "text", "image", "report", "worker", "decide"].map((n) => `js/${n}.js?v=${VERSION}`);
+  await Promise.all(["./", ...scripts].map((f) => fetch(f, { cache: "reload" })));
+  location.reload();
+}
+
 // ---------------------------------------------------------------- model worker
-const worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
+const worker = new Worker(new URL("worker.js?v=c56b8dcd96de", import.meta.url), { type: "module" });
 worker.onmessage = ({ data }) => {
+  if (data.version !== VERSION) return startClean(data.version);
   if (data.type === "progress") { progress = data.value; showLoad(); }
   else if (data.type === "ready") { state = "ready"; startup = data; showLoad(); }
   else if (data.type === "failed") { state = "failed"; console.error(data.message); showLoad(); }
@@ -153,6 +174,7 @@ function route() {
   if (id === "result" && !photo) { id = "check"; history.replaceState(null, "", "#check"); }
   document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== `page-${id}`; });
   document.querySelectorAll(".bar nav a").forEach((a) => { if (a.hash === (id === "result" ? "#check" : "#" + id)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (id === "check" && updated) return location.reload();
   scrollTo(0, 0);
 }
 
@@ -211,4 +233,14 @@ $("speedCopy").onclick = async () => { await navigator.clipboard.writeText($("sp
 
 window.agrovision = { classify, decode, pixelsOf, speedTest, get startup() { return startup; } };   // used by webapp_tools/check_app.py
 render(); route();
-if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("sw.js");
+if (document.documentElement.dataset.v !== VERSION) startClean(document.documentElement.dataset.v);
+if ("serviceWorker" in navigator && isSecureContext) {
+  // A new version is stored, checked and complete: use it at once, but never while a result is on the screen.
+  const first = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (first && !cleaning) return;
+    updated = true;
+    if (!photo || location.hash !== "#result") location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+}

@@ -15,6 +15,9 @@ used for the fit, everything else only for the score. The photos (webapp_tools/r
     cassava   sick and healthy cassava leaves in the field (TensorFlow Datasets "cassava", test part)
     nature    wild plants, one photo per species (iNaturalist 2021, validation part); fit and score use different species
     everyday  COCO val2017
+    art, landscape, vegetables, greenery, text, people, animals
+              Open Images V7 by its human-checked labels; validation part for the fit, test part for the score. Photos of the
+              validation part labelled gourd, bean or pea were left out of the fit: they can show the two crops of the app
 
 Writes scope_weights.json (used by export_onnx.py) and results/scope_check.json.
 """

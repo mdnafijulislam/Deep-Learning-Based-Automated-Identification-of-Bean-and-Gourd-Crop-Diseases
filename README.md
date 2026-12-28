@@ -20,10 +20,13 @@ The folder `docs/` is a complete static website: no build step. (GitHub Pages ca
 | `model/` | ConvNeXt-T (notebook 14 of the training code, seed 42) with LayerCAM and the bean-or-gourd check as one ONNX file, and its details |
 | `vendor/` | onnxruntime-web 1.31.1 (MIT) |
 | `fonts/` | Anek Bangla (SIL Open Font License) |
-| `sw.js` | Keeps the app for use without internet; raise `VERSION` after every change |
+| `sw.js` | Keeps the app for use without internet and stores only files that belong to one version |
 
 `webapp_tools/` holds the export of the model (`export_onnx.py`), the training of the bean-or-gourd check (`scope_check.py`) and the checks and
 measurements in a real browser (`check_app.py`), with their results in `results/`.
+
+**After every change in `docs/`** run `python webapp_tools/stamp.py`. It gives all files the same version, so that a browser can never
+mix old files with new ones. `check_app.py update OLD_DOCS` tests this with a browser that still has an older version.
 
 The training code is at <https://github.com/mdnafijulislam/bean-paper>. An earlier Flask version of this app, with another
 model, is in the history of this repository (commit `50352a6`).
