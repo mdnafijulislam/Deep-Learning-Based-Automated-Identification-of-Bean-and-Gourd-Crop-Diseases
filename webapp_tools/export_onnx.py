@@ -3,15 +3,16 @@
     python webapp_tools/export_onnx.py convnext_tiny_seed42.pt docs/model
 
 The checkpoint comes from notebook 14 of https://github.com/mdnafijulislam/bean-paper. The exported graph takes a
-224 x 224 RGB image (uint8) and a mask of the classes that may be shown (all ones, or the classes of one crop), and returns
+224 x 224 RGB image (uint8) and returns
 
-    logits  (1, 10)    class scores
-    cam     (1, 7, 7)  LayerCAM of the best allowed class, before scaling to [0, 1]
+    logits  (1, 10)        class scores
+    cams    (1, 10, 7, 7)  LayerCAM of every class, before scaling to [0, 1]
 
-LayerCAM needs the gradient of the class score with respect to the last convolution (the depthwise convolution of the last
-block, the layer used in the paper). After it come only layer norms, two linear layers with GELU, a skip connection and
-average pooling, so the gradient has a closed form. It is written into the graph, and the browser needs no automatic
-differentiation. The script compares it with PyTorch autograd.
+LayerCAM needs the gradient of a class score with respect to a 7 x 7 feature map. Here that map is the output of the last
+stage. (On our test photos the maps of the last depthwise convolution often sat on the border of the photo, and blurring the
+places they mark lowered the score less.) After the last stage come only average pooling, layer norm and a linear layer, so
+the gradient has a closed form. It is written into the graph, and the browser needs no automatic differentiation. The
+script compares it with PyTorch autograd.
 
 Large weights are stored as int8, one scale per output channel, and turned back into float32 when the app loads the
 model. The download is a quarter of the float32 file, and the calculation itself stays in float32.
@@ -22,7 +23,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 from pathlib import Path
 
 import numpy as np
@@ -38,60 +38,40 @@ TIMM_NAME, FILE = "convnext_tiny.fb_in1k", "convnext_layercam.onnx"
 RUNTIME, RUNTIME_VERSION = Path(__file__).resolve().parents[1] / "docs/vendor/ort-wasm-simd-threaded.wasm", "1.31.1"   # onnxruntime-web
 
 
-def norm(x: torch.Tensor, ln: nn.Module):
-    """Layer norm over the last axis: (output, normalised input, 1 / standard deviation)."""
-    d = x - x.mean(-1, keepdim=True)
-    inv = 1 / torch.sqrt((d * d).mean(-1, keepdim=True) + ln.eps)
-    z = d * inv
-    return z * ln.weight + ln.bias, z, inv
-
-
-def norm_back(g: torch.Tensor, ln: nn.Module, z: torch.Tensor, inv: torch.Tensor) -> torch.Tensor:
-    """Gradient before the layer norm from the gradient after it."""
-    g = g * ln.weight
-    return inv * (g - g.mean(-1, keepdim=True) - z * (g * z).mean(-1, keepdim=True))
-
-
 class WithLayerCAM(nn.Module):
-    """uint8 NHWC image, allowed classes -> (logits, LayerCAM of the best allowed class)."""
+    """uint8 NHWC image -> (logits, LayerCAM of all classes)."""
 
     def __init__(self, net: nn.Module, mean, std):
         super().__init__()
-        last = net.stages[-1]
-        self.stem = nn.Sequential(net.stem, *net.stages[:-1], last.downsample, *last.blocks[:-1])
-        self.block, self.head_norm, self.fc = last.blocks[-1], net.head.norm, net.head.fc
-        b = self.block
-        assert not b.use_conv_mlp and b.gamma is not None and type(b.mlp.act).__name__ == "GELU"
         assert isinstance(net.norm_pre, nn.Identity) and isinstance(net.head.pre_logits, nn.Identity), "unexpected ConvNeXt layout"
+        self.body, self.norm, self.fc = nn.Sequential(net.stem, net.stages), net.head.norm, net.head.fc
         self.register_buffer("mean", torch.tensor(mean).view(1, 3, 1, 1) * 255)
         self.register_buffer("std", torch.tensor(std).view(1, 3, 1, 1) * 255)
 
-    def forward(self, image: torch.Tensor, allowed: torch.Tensor):
-        x = self.stem((image.permute(0, 3, 1, 2).float() - self.mean) / self.std)
-        b = self.block
-        a = b.conv_dw(x).permute(0, 2, 3, 1)                                   # target layer, (1, 7, 7, 768)
-        h, z1, s1 = norm(a, b.norm)
-        u = b.mlp.fc1(h)
-        y = b.gamma * b.mlp.fc2(F.gelu(u)) + x.permute(0, 2, 3, 1)
-        p, z2, s2 = norm(y.mean((1, 2)), self.head_norm)
-        logits = self.fc(p)
-        # gradient of the best allowed class, step by step back to the target layer
-        best = (logits - (1 - allowed) * 1e6).argmax(1)
-        g = norm_back(self.fc.weight[best], self.head_norm, z2, s2) / 49       # the same at all 49 positions
-        g = torch.matmul(g * b.gamma, b.mlp.fc2.weight).view(1, 1, 1, -1)
-        g = g * (0.5 * (1 + torch.erf(u / math.sqrt(2))) + u * torch.exp(-u * u / 2) / math.sqrt(2 * math.pi))   # GELU'
-        g = norm_back(torch.matmul(g, b.mlp.fc1.weight), b.norm, z1, s1)
-        return logits, F.relu((F.relu(g) * a).sum(-1))
+    def forward(self, image: torch.Tensor):
+        a = self.body((image.permute(0, 3, 1, 2).float() - self.mean) / self.std)      # target layer, (1, 768, 7, 7)
+        x = a.mean((2, 3))
+        d = x - x.mean(-1, keepdim=True)                                               # layer norm, written out
+        inv = 1 / torch.sqrt((d * d).mean(-1, keepdim=True) + self.norm.eps)
+        z = d * inv
+        logits = self.fc(z * self.norm.weight + self.norm.bias)
+        # d logit_c / d a: back through the linear layer, the layer norm and the mean over 49 positions; same at all positions
+        g = self.fc.weight * self.norm.weight                                          # (10, 768)
+        g = inv * (g - g.mean(-1, keepdim=True) - z * (g * z).mean(-1, keepdim=True)) / 49
+        cams = F.relu(torch.matmul(F.relu(g), a.flatten(2)[0])).view(1, -1, 7, 7)
+        return logits, cams
 
 
-def autograd_layercam(net: nn.Module, x: torch.Tensor, c: int) -> np.ndarray:
-    """Reference: the LayerCAM of the paper's code (hooks and autograd), last layer only."""
+def autograd_layercam(net: nn.Module, x: torch.Tensor) -> np.ndarray:
+    """Reference: LayerCAM with a hook and autograd, for every class."""
     store = {}
-    h = net.stages[-1].blocks[-1].conv_dw.register_forward_hook(lambda m, i, o: store.__setitem__("a", o))
+    h = net.stages.register_forward_hook(lambda m, i, o: store.__setitem__("a", o))
     out = net(x)
     h.remove()
     a = store["a"]
-    return F.relu((F.relu(torch.autograd.grad(out[0, c], a)[0]) * a).sum(1))[0].detach().numpy()
+    cams = [F.relu((F.relu(torch.autograd.grad(out[0, c], a, retain_graph=True)[0]) * a).sum(1))[0].detach().numpy()
+            for c in range(out.shape[1])]
+    return np.stack(cams)
 
 
 def to_int8_storage(model: onnx.ModelProto) -> onnx.ModelProto:
@@ -133,26 +113,22 @@ def main():
     img = torch.randint(0, 256, (1, 224, 224, 3), dtype=torch.uint8, generator=torch.Generator().manual_seed(1))
     x = (img.permute(0, 3, 1, 2).float() / 255 - torch.tensor(cfg["mean"]).view(1, 3, 1, 1)) / torch.tensor(cfg["std"]).view(1, 3, 1, 1)
     with torch.no_grad():
+        logits, cams = wrap(img)
         ref = net(x)
-    err_cam = 0.0
-    for c in range(10):                                         # allow one class at a time: checks the map of every class
-        only = F.one_hot(torch.tensor([c]), 10).float()
-        with torch.no_grad():
-            logits, cam = wrap(img, only)
-        want = autograd_layercam(net, x, c)
-        err_cam = max(err_cam, float(np.abs(cam.numpy()[0] - want).max() / max(want.max(), 1e-12)))
     err_logit = float((logits - ref).abs().max())
+    ref_cam = autograd_layercam(net, x)
+    err_cam = float(np.abs(cams.numpy()[0] - ref_cam).max() / max(ref_cam.max(), 1e-12))
     print(f"logits: max difference {err_logit:.2e}; LayerCAM closed form vs autograd: relative difference {err_cam:.2e}")
     assert err_logit < 1e-3 and err_cam < 1e-3
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    path, allowed = out / FILE, torch.ones(1, 10)
-    torch.onnx.export(wrap, (img, allowed), str(path), input_names=["image", "allowed"], output_names=["logits", "cam"],
-                      opset_version=18, dynamo=True, external_data=False)
+    path = out / FILE
+    torch.onnx.export(wrap, (img,), str(path), input_names=["image"], output_names=["logits", "cams"], opset_version=18,
+                      dynamo=True, external_data=False)
     size32 = path.stat().st_size
     model = onnx.load(str(path))
-    feed = {"image": img.numpy(), "allowed": allowed.numpy()}
+    feed = {"image": img.numpy()}
     a = ort.InferenceSession(model.SerializeToString(), providers=["CPUExecutionProvider"]).run(None, feed)
     onnx.save(to_int8_storage(model), str(path))
     b = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"]).run(None, feed)

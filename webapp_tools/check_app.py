@@ -1,13 +1,13 @@
 """Checks and measurements of the web app in a real browser (Chromium, driven by Playwright).
 
-    python webapp_tools/check_app.py accuracy TEST_PHOTOS predictions_test.csv     # all test photos through the app
+    python webapp_tools/check_app.py accuracy TEST_PHOTOS predictions.csv.gz       # all test photos through the app
     python webapp_tools/check_app.py scope    PHOTOS photos.csv                    # photos of other plants and things
     python webapp_tools/check_app.py speed                                         # time, start, memory, download size
     python webapp_tools/check_app.py offline                                       # second visit without network
     python webapp_tools/check_app.py screens  OUT PHOTO UNSURE_PHOTO               # phone screens for the paper
 
-TEST_PHOTOS holds the original files named <image_id>.<ext>; predictions_test.csv is the file written by the training
-notebook for the app model (notebook 14), seed 42. Results go to webapp_tools/results/. Set CHROMIUM to use an installed browser.
+TEST_PHOTOS holds the original files named <image_id>.<ext>; predictions.csv.gz is the file written by notebook 14
+of the training code for the app model (ConvNeXt-T, seed 42). Results go to webapp_tools/results/. Set CHROMIUM to use an installed browser.
 Run "speed" alone on an idle computer.
 """
 
@@ -100,16 +100,17 @@ def run_photos(photos, files, workers=3) -> np.ndarray:
 
 
 def accuracy(args):
-    ref = pd.read_csv(args.predictions).set_index("image_id")
+    ref = pd.read_csv(args.predictions)
+    ref = ref[ref["part"] == "test"].set_index("image_id")
     names = {Path(f).stem: f for f in sorted(os.listdir(args.photos))}
     ids = [i for i in ref.index if i in names][:args.limit]
     print(f"{len(ids)} of {len(ref)} test photos found")
     probs = run_photos(args.photos, [names[i] for i in ids])
     ref = ref.loc[ids]
     old = ref[[f"p_{c}" for c in CLASSES]].to_numpy()
-    pred, y = probs.argmax(1), ref["y"].to_numpy()
+    pred, y = probs.argmax(1), ref["label"].map(CLASSES.index).to_numpy()
     df = pd.DataFrame({"image_id": ids, "label": ref["label"].to_numpy(), "app_pred": [CLASSES[k] for k in pred],
-                       "app_confidence": probs.max(1).round(5), "notebook_pred": ref["pred_label"].to_numpy(),
+                       "app_confidence": probs.max(1).round(5), "notebook_pred": ref["pred"].to_numpy(),
                        "notebook_confidence": old.max(1).round(5)})
     df.to_csv(OUT / "app_test_predictions.csv", index=False)
     sure = probs.max(1) >= limits()[pred]
@@ -144,7 +145,7 @@ MAP_COST = """async (n) => {
   const x = new Uint8Array(224 * 224 * 3).map((_, i) => (i * 37) % 251);
   for (let i = -5; i < n; i++) for (const k of [0, 1]) {
     const t0 = performance.now();
-    await s[k].run({ image: new ort.Tensor("uint8", x, [1, 224, 224, 3]), ...(k ? { allowed: new ort.Tensor("float32", new Float32Array(10).fill(1), [1, 10]) } : {}) });
+    await s[k].run({ image: new ort.Tensor("uint8", x, [1, 224, 224, 3]) });
     if (i >= 0) t[k].push(performance.now() - t0);
   }
   return t;
@@ -244,6 +245,8 @@ def screens(args):
         page.goto(url + "?lang=en")
         page.wait_for_function(READY, timeout=60000)
         page.wait_for_timeout(500)
+        page.evaluate("() => scrollTo(0, Math.max(...[...document.querySelectorAll('#intro .btn, .btn')].map((b) => b.getBoundingClientRect().bottom)) + scrollY - innerHeight + 16)")
+        page.wait_for_timeout(300)
         page.screenshot(path=out / "upload.png")
 
         def show(name, photo, wipe, top="#page-check", gap=0):

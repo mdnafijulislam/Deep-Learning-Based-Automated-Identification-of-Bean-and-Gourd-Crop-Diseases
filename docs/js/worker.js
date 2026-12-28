@@ -61,14 +61,12 @@ onmessage = async ({ data: job }) => {
     const t0 = performance.now();
     const input = prepare({ data: new Uint8ClampedArray(job.pixels), width: job.width, height: job.height, channels: 4 });
     const t1 = performance.now();
-    // Naming the crop only hides the classes of the other crop; the probabilities stay those of all ten classes.
-    const allowed = CLASSES.map((c) => !job.crop || c.crop === job.crop);
-    const out = await session.run({ image: new ort.Tensor("uint8", input.data, [1, INPUT, INPUT, 3]),
-      allowed: new ort.Tensor("float32", Float32Array.from(allowed), [1, CLASSES.length]) });
+    const out = await session.run({ image: new ort.Tensor("uint8", input.data, [1, INPUT, INPUT, 3]) });
     const t2 = performance.now();
     const probs = softmax(out.logits.data);
-    const order = probs.map((p, i) => i).filter((i) => allowed[i]).sort((a, b) => probs[b] - probs[a]);
-    const map = upsampleMap(out.cam.data, input.turned);      // the map of order[0], the best allowed class
+    // Naming the crop only hides the classes of the other crop; the probabilities stay those of all ten classes.
+    const order = probs.map((p, i) => i).filter((i) => !job.crop || CLASSES[i].crop === job.crop).sort((a, b) => probs[b] - probs[a]);
+    const map = upsampleMap(out.cams.data.subarray(order[0] * 49, order[0] * 49 + 49), input.turned);
     postMessage({ type: "result", id: job.id, order, probs, map, prepareMs: t1 - t0, modelMs: t2 - t1, mapMs: performance.now() - t2 }, [map.buffer]);
   } catch (e) {
     postMessage({ type: "error", id: job.id, message: String(e) });
