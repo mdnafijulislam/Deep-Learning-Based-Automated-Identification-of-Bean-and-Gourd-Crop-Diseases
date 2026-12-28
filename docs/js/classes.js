@@ -29,7 +29,7 @@ const HEALTHY_NEXT = {
 
 export const CLASSES = [
   {
-    id: "Bacterial_Pathogen", crop: "bean", part: "pod", healthy: false, limit: 0.818,
+    id: "Bacterial_Pathogen", crop: "bean", part: "pod", healthy: false, limit: 0.895,
     name: { en: "Bean bacterial pathogen", bn: "শিমের ব্যাকটেরিয়াজনিত রোগ" },
     look: { en: "Brown spots or wet rot on the pod.", bn: "শিমের গায়ে বাদামি দাগ বা ভেজা পচন।" },
     note: { en: "The name comes from the source dataset. The germ was not confirmed in a laboratory.", bn: "নামটা মূল dataset থেকে নেওয়া। কোন জীবাণু দায়ী, তা পরীক্ষাগারে নিশ্চিত করা হয়নি।" },
@@ -48,7 +48,7 @@ export const CLASSES = [
     src: ["janalaBean", "review", "csu"],
   },
   {
-    id: "Bean_Halo_Blight", crop: "bean", part: "leaf", healthy: false, limit: 0.887,
+    id: "Bean_Halo_Blight", crop: "bean", part: "leaf", healthy: false, limit: 0.885,
     name: { en: "Bean halo blight", bn: "শিমের হ্যালো ব্লাইট" },
     look: { en: "Water-soaked spots that turn into brown, dead patches, often with a yellow ring.", bn: "পানিভেজা দাগ, পরে বাদামি হয়ে শুকিয়ে যায়; চারপাশে প্রায়ই হলুদ বলয় থাকে।" },
     signs: {
@@ -66,19 +66,19 @@ export const CLASSES = [
     src: ["umass", "csu", "review"],
   },
   {
-    id: "Bean_Healthy", crop: "bean", part: "leaf", healthy: true, limit: 0.611,
+    id: "Bean_Healthy", crop: "bean", part: "leaf", healthy: true, limit: 0.878,
     name: { en: "Healthy bean leaf", bn: "সুস্থ শিম পাতা" },
     look: { en: "Even green leaf without spots or yellow patches.", bn: "সমান সবুজ পাতা, দাগ বা হলুদ ছোপ নেই।" },
     next: HEALTHY_NEXT,
   },
   {
-    id: "Bean_No_Disease", crop: "bean", part: "pod", healthy: true, limit: 0.783,
+    id: "Bean_No_Disease", crop: "bean", part: "pod", healthy: true, limit: 0.888,
     name: { en: "Healthy bean pod", bn: "সুস্থ শিম" },
     look: { en: "Clean pod without spots or rot.", bn: "পরিষ্কার শিম, দাগ বা পচন নেই।" },
     next: HEALTHY_NEXT,
   },
   {
-    id: "Bean_Yellow_Mosaic", crop: "bean", part: "leaf", healthy: false, limit: 0.761,
+    id: "Bean_Yellow_Mosaic", crop: "bean", part: "leaf", healthy: false, limit: 0.841,
     name: { en: "Bean yellow mosaic", bn: "শিমের হলুদ মোজাইক" },
     look: { en: "Bright yellow and green patches mixed over the leaf.", bn: "পাতাজুড়ে উজ্জ্বল হলুদ ও সবুজ ছোপ মেশানো।" },
     signs: {
@@ -96,7 +96,7 @@ export const CLASSES = [
     src: ["aisBean", "janalaBean", "review"],
   },
   {
-    id: "Gourd_Blossom_Rot", crop: "gourd", part: "fruit", healthy: false, limit: 0.86,
+    id: "Gourd_Blossom_Rot", crop: "gourd", part: "fruit", healthy: false, limit: 0.88,
     name: { en: "Gourd blossom rot", bn: "লাউয়ের আগা পচা" },
     look: { en: "Dark rot that starts at the flower end of the young fruit.", bn: "কচি লাউয়ের ফুলের দিকের মাথা থেকে শুরু হওয়া কালচে পচন।" },
     note: { en: "Rot at this end can come from a lack of calcium or from a fungus. The photo alone cannot tell which.", bn: "এই মাথার পচন ক্যালসিয়ামের অভাবেও হয়, ছত্রাকেও হয়। শুধু ছবি দেখে কোনটা, তা বলা যায় না।" },
@@ -115,7 +115,7 @@ export const CLASSES = [
     src: ["aisGourd", "janalaGourd", "unl", "umnRot"],
   },
   {
-    id: "Gourd_Downy_Mildew", crop: "gourd", part: "leaf", healthy: false, limit: 0.783,
+    id: "Gourd_Downy_Mildew", crop: "gourd", part: "leaf", healthy: false, limit: 0.625,
     name: { en: "Gourd downy mildew", bn: "লাউয়ের ডাউনি মিলডিউ" },
     look: { en: "Yellow, angular spots on top of the leaf; grey-purple fuzz may grow underneath.", bn: "পাতার ওপরে কোনাকুনি হলুদ দাগ; নিচে ধূসর-বেগুনি আস্তরণ থাকতে পারে।" },
     signs: {
@@ -133,7 +133,7 @@ export const CLASSES = [
     src: ["aisGourd", "janalaGourd", "umnDowny"],
   },
   {
-    id: "Gourd_Gray_Mold", crop: "gourd", part: "leaf", healthy: false, limit: 0.882,
+    id: "Gourd_Gray_Mold", crop: "gourd", part: "leaf", healthy: false, limit: 0.84,
     name: { en: "Gourd gray mold", bn: "লাউ পাতার ধূসর ছাতা রোগ" },
     look: { en: "Brown, drying edges and patches, sometimes with grey mould.", bn: "পাতার কিনারা ও মাঝে বাদামি, শুকিয়ে আসা ছোপ, কখনো ধূসর ছাতা।" },
     note: { en: "Named by its appearance. The fungus was not confirmed in a laboratory.", bn: "চেহারা দেখে নাম দেওয়া। ছত্রাকটি পরীক্ষাগারে নিশ্চিত করা হয়নি।" },
@@ -152,13 +152,13 @@ export const CLASSES = [
     src: ["janalaGourd", "usu"],
   },
   {
-    id: "Gourd_Healthy", crop: "gourd", part: "fruit", healthy: true, limit: 0.615,
+    id: "Gourd_Healthy", crop: "gourd", part: "fruit", healthy: true, limit: 0.854,
     name: { en: "Healthy gourd fruit", bn: "সুস্থ লাউ" },
     look: { en: "Smooth, pale green fruit without rot.", bn: "মসৃণ, হালকা সবুজ লাউ, পচন নেই।" },
     next: HEALTHY_NEXT,
   },
   {
-    id: "Gourd_Healthy_Leaf", crop: "gourd", part: "leaf", healthy: true, limit: 0.836,
+    id: "Gourd_Healthy_Leaf", crop: "gourd", part: "leaf", healthy: true, limit: 0.83,
     name: { en: "Healthy gourd leaf", bn: "সুস্থ লাউ পাতা" },
     look: { en: "Even green leaf without spots.", bn: "সমান সবুজ পাতা, দাগ নেই।" },
     next: HEALTHY_NEXT,

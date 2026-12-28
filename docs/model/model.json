@@ -1,6 +1,6 @@
 {
- "model": "mobilenetv3_large_100.ra_in1k",
- "checkpoint_sha256": "d19f6ee5fbc17bafd20d82a00ca4d9b03d8cf71ad394a8cdd1fda09213b36b34",
+ "model": "convnext_tiny.fb_in1k",
+ "checkpoint_sha256": "a4a1641b8d8f65a629154ecee2ef52c55a93c7d656453c30770dd9286559137d",
  "classes": [
   "Bacterial_Pathogen",
   "Bean_Halo_Blight",
@@ -13,10 +13,10 @@
   "Gourd_Healthy",
   "Gourd_Healthy_Leaf"
  ],
- "file": "mobilenetv3_layercam.onnx",
- "bytes": 9578781,
- "float32_bytes": 17585471,
- "sha256": "6bc3fe66eeb9a8c8ebff859c16a3a54ccb32af14d9276ea1191ddc67e9828a8c",
+ "file": "convnext_layercam.onnx",
+ "bytes": 29617960,
+ "float32_bytes": 112082968,
+ "sha256": "ac50a3e90931f146ec9551c781eaf97f87340bdaf8850ab173871e1cff55d533",
  "runtime_version": "1.31.1",
  "runtime_bytes": 14848852
 }

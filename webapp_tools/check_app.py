@@ -1,13 +1,13 @@
 """Checks and measurements of the web app in a real browser (Chromium, driven by Playwright).
 
-    python webapp_tools/check_app.py accuracy TEST_PHOTOS predictions_test.csv     # all test photos through the app
+    python webapp_tools/check_app.py accuracy TEST_PHOTOS predictions.csv.gz       # all test photos through the app
     python webapp_tools/check_app.py scope    PHOTOS photos.csv                    # photos of other plants and things
     python webapp_tools/check_app.py speed                                         # time, start, memory, download size
     python webapp_tools/check_app.py offline                                       # second visit without network
     python webapp_tools/check_app.py screens  OUT PHOTO UNSURE_PHOTO               # phone screens for the paper
 
-TEST_PHOTOS holds the original files named <image_id>.<ext>; predictions_test.csv is the file written by the training
-notebook for MobileNetV3-L, seed 42. Results go to webapp_tools/results/. Set CHROMIUM to use an installed browser.
+TEST_PHOTOS holds the original files named <image_id>.<ext>; predictions.csv.gz is the file written by notebook 14
+of the training code for the app model (ConvNeXt-T, seed 42). Results go to webapp_tools/results/. Set CHROMIUM to use an installed browser.
 Run "speed" alone on an idle computer.
 """
 
@@ -100,16 +100,17 @@ def run_photos(photos, files, workers=3) -> np.ndarray:
 
 
 def accuracy(args):
-    ref = pd.read_csv(args.predictions).set_index("image_id")
+    ref = pd.read_csv(args.predictions)
+    ref = ref[ref["part"] == "test"].set_index("image_id")
     names = {Path(f).stem: f for f in sorted(os.listdir(args.photos))}
     ids = [i for i in ref.index if i in names][:args.limit]
     print(f"{len(ids)} of {len(ref)} test photos found")
     probs = run_photos(args.photos, [names[i] for i in ids])
     ref = ref.loc[ids]
     old = ref[[f"p_{c}" for c in CLASSES]].to_numpy()
-    pred, y = probs.argmax(1), ref["y"].to_numpy()
+    pred, y = probs.argmax(1), ref["label"].map(CLASSES.index).to_numpy()
     df = pd.DataFrame({"image_id": ids, "label": ref["label"].to_numpy(), "app_pred": [CLASSES[k] for k in pred],
-                       "app_confidence": probs.max(1).round(5), "notebook_pred": ref["pred_label"].to_numpy(),
+                       "app_confidence": probs.max(1).round(5), "notebook_pred": ref["pred"].to_numpy(),
                        "notebook_confidence": old.max(1).round(5)})
     df.to_csv(OUT / "app_test_predictions.csv", index=False)
     sure = probs.max(1) >= limits()[pred]
@@ -140,7 +141,7 @@ MAP_COST = """async (n) => {
   const ort = await import(new URL("vendor/ort.wasm.min.mjs", location.href).href);
   ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL("vendor/", location.href).href;
   const make = async (u) => ort.InferenceSession.create(new Uint8Array(await (await fetch(u)).arrayBuffer()), { executionProviders: ["wasm"] });
-  const s = [await make("/photos/no_map.onnx"), await make("model/mobilenetv3_layercam.onnx")], t = [[], []];
+  const s = [await make("/photos/no_map.onnx"), await make("model/convnext_layercam.onnx")], t = [[], []];
   const x = new Uint8Array(224 * 224 * 3).map((_, i) => (i * 37) % 251);
   for (let i = -5; i < n; i++) for (const k of [0, 1]) {
     const t0 = performance.now();
@@ -153,7 +154,7 @@ MAP_COST = """async (n) => {
 
 def speed(args):
     tmp = Path(tempfile.mkdtemp())
-    onnx.utils.extract_model(str(ROOT / "docs/model/mobilenetv3_layercam.onnx"), str(tmp / "no_map.onnx"), ["image"], ["logits"])
+    onnx.utils.extract_model(str(ROOT / "docs/model/convnext_layercam.onnx"), str(tmp / "no_map.onnx"), ["image"], ["logits"])
     with Image.open(ROOT / "docs/samples/Bean_Halo_Blight.jpg") as im:
         im.resize((3000, 4000)).save(tmp / "phone.jpg", quality=92)
     srv, url = serve(tmp)
@@ -195,7 +196,7 @@ def speed(args):
     return {**res, "cpu": cpu, "browser": f"Chromium {version}", "model_ms_without_map": without, "model_ms_with_map": with_map,
             "model_start_ms_first_visit": float(np.median(starts)),
             "ready_ms_later_visit": float(np.median(again)), "renderer_peak_memory_MB": memory,
-            "model_file_MB": raw["model/mobilenetv3_layercam.onnx"] / 1e6, "runtime_file_MB": raw["vendor/ort-wasm-simd-threaded.wasm"] / 1e6,
+            "model_file_MB": raw["model/convnext_layercam.onnx"] / 1e6, "runtime_file_MB": raw["vendor/ort-wasm-simd-threaded.wasm"] / 1e6,
             "all_files_MB": sum(raw.values()) / 1e6, "all_files_gzip_MB": sent / 1e6}
 
 
@@ -240,10 +241,12 @@ def screens(args):
     srv, url = serve()
     with sync_playwright() as p:
         b = launch(p)
-        page = b.new_context(viewport={"width": 390, "height": 750}, device_scale_factor=3, reduced_motion="reduce").new_page()
+        page = b.new_context(viewport={"width": 300, "height": 580}, device_scale_factor=3, reduced_motion="reduce").new_page()
         page.goto(url + "?lang=en")
         page.wait_for_function(READY, timeout=60000)
         page.wait_for_timeout(500)
+        page.evaluate("() => scrollTo(0, Math.max(...[...document.querySelectorAll('#intro .btn, .btn')].map((b) => b.getBoundingClientRect().bottom)) + scrollY - innerHeight + 16)")
+        page.wait_for_timeout(300)
         page.screenshot(path=out / "upload.png")
 
         def show(name, photo, wipe, top="#page-check", gap=0):
