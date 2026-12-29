@@ -4,10 +4,11 @@
 //   unknown   no class is probable enough
 //   ok        one class is recognised
 // Only "ok" shows a class with its symptoms and advice.
-import { CLASSES } from "./classes.js?v=babf3259fb6c";
+import { CLASSES } from "./classes.js?v=289d780cdd3b";
 
-/** Smallest probability at which a class is shown. On photos of other teams nine of ten shown answers were right with 0.7. */
-export const LIMIT = 0.7;
+/** Smallest probability at which a class is shown. Set by the rule of notebook 15 of the training code: on photos of other teams
+    no more wrong names than with the model before (about 5 of 100 photos). */
+export const LIMIT = 0.81;
 /** Smallest share of the crop that the user named. */
 export const CROP_SHARE = 0.3;
 

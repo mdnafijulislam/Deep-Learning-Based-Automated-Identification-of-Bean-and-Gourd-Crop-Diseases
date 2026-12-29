@@ -18,7 +18,7 @@ The folder `docs/` is a complete static website: no build step. (GitHub Pages ca
 | `js/leaf.js` | Finds a leaf or fruit that is small on a plain surface and brings it closer |
 | `js/image.js` | Photo preparation, the same steps as in training |
 | `js/worker.js` | Loads and runs the model in the background |
-| `model/` | ConvNeXt-T (notebook 14 of the training code, seed 42) with LayerCAM and the bean-or-gourd check as one ONNX file, and its details |
+| `model/` | ConvNeXt-T (notebook 15 of the training code, recipe `new_22k`, seed 42) with LayerCAM and the bean-or-gourd check as one ONNX file, and its details |
 | `vendor/` | onnxruntime-web 1.31.1 (MIT) |
 | `fonts/` | Anek Bangla (SIL Open Font License) |
 | `sw.js` | Keeps the app for use without internet and stores only files that belong to one version |

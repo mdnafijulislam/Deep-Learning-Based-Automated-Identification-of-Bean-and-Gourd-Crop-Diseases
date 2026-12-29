@@ -1,6 +1,6 @@
 {
- "model": "convnext_tiny.fb_in1k",
- "checkpoint_sha256": "a4a1641b8d8f65a629154ecee2ef52c55a93c7d656453c30770dd9286559137d",
+ "model": "convnext_tiny.fb_in22k_ft_in1k",
+ "checkpoint_sha256": "c2a4bf871c8f8c4813d561ff3839aea0d6a93b21bb555a9fae9f3ccc771376f1",
  "classes": [
   "Bacterial_Pathogen",
   "Bean_Halo_Blight",
@@ -16,7 +16,7 @@
  "file": "convnext_layercam.onnx",
  "bytes": 29626468,
  "float32_bytes": 112091476,
- "sha256": "f9395df1d6c3a3864b43cbac138684390d1ad4bf52891d865a8722b03342a4df",
+ "sha256": "aeec0aead2354d1b62b128098f2f987675c394c275d0aefd0c902f8bd3457fd9",
  "runtime_version": "1.31.1",
  "runtime_bytes": 14848852
 }

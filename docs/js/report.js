@@ -14,7 +14,7 @@ export async function makeReport({ c, t, lang, sure, photo, map, sources, when =
   };
   const room = (h) => { if (y + h > H - 120) page(); };
   /** Text with line breaks between words. */
-  const write = (text, { size = 34, weight = 400, color = "#14261e", x = M, width = W - M - x, lead = 1.45, bullet = false } = {}) => {
+  const write = (text, { size = 34, weight = 400, color = "#0e211a", x = M, width = W - M - x, lead = 1.45, bullet = false } = {}) => {
     g.font = font(weight, size);
     const lines = [""];
     for (const word of text.split(/\s+/)) {
@@ -30,43 +30,43 @@ export async function makeReport({ c, t, lang, sure, photo, map, sources, when =
   const part = (title, items) => {
     if (!items) return;
     y += 20; room(150);
-    write(title, { size: 42, weight: 650, color: "#0a6345" }); y += 4;
+    write(title, { size: 42, weight: 650, color: "#0a5c43" }); y += 4;
     for (const x of items) { write(x, { x: M + 44, bullet: true }); y += 6; }
   };
 
   page();
-  g.fillStyle = "#0d5540"; g.fillRect(0, 0, W, 170);
+  g.fillStyle = "#06382b"; g.fillRect(0, 0, W, 170);
   g.fillStyle = "#fff"; g.font = font(700, 58); g.fillText("AgroVision", M, 108);
   g.font = font(400, 34); g.textAlign = "right";
   g.fillText(when.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { dateStyle: "long", timeStyle: "short" }), W - M, 104); g.textAlign = "left";
   y = 210;
-  const box = y, back = c.healthy ? "#dff3e7" : "#fdebe5", mark = c.healthy ? "#0a6345" : "#a32a12";
+  const box = y, back = c.healthy ? "#e6f0e9" : "#f8ebe7", mark = c.healthy ? "#0a5c43" : "#8f2c1b";
   g.fillStyle = back; g.beginPath(); g[g.roundRect ? "roundRect" : "rect"](M, y, W - 2 * M, 275, 24); g.fill();
   y += 24; write(c.healthy ? t.fine : t.sick, { x: M + 40, size: 36, weight: 650, color: mark, lead: 1.3 });
   write(c.name[lang], { x: M + 40, size: 62, weight: 700, lead: 1.25 });
-  write(`${t.crop[c.crop]}, ${t.part[c.part]}`, { x: M + 40, color: "#4d6158", lead: 1.3 });
+  write(`${t.crop[c.crop]}, ${t.part[c.part]}`, { x: M + 40, color: "#4b5e55", lead: 1.3 });
   write(`${t.sure(sure)}${lang === "bn" ? "।" : "."} ${c.healthy ? t.sureNoteFine : t.sureNote}`, { x: M + 40, width: W - 2 * M - 80, size: 32, weight: 650, color: mark, lead: 1.3 });
   y = box + 275 + 34;
   g.imageSmoothingQuality = "high";
   g.drawImage(photo, M, y, side, side); g.drawImage(photo, M + side + 50, y, side, side); g.drawImage(map, M + side + 50, y, side, side);
   y += side + 12;
   const under = y;
-  write(t.pdfPhoto, { size: 30, color: "#4d6158", width: side }); y = under;
-  write(t.pdfMap, { size: 30, color: "#4d6158", x: M + side + 50 }); y += 10;
+  write(t.pdfPhoto, { size: 30, color: "#4b5e55", width: side }); y = under;
+  write(t.pdfMap, { size: 30, color: "#4b5e55", x: M + side + 50 }); y += 10;
 
   if (c.healthy) part(t.looks, [c.look[lang]]); else part(t.signs, c.signs[lang]);
   part(t.now, c.now?.[lang]);
   part(c.healthy ? t.todo : t.next, c.next?.[lang]);
   y += 22;
-  if (c.note) write(c.note[lang], { size: 30, color: "#4d6158" });
-  if (sources.length) write(`${t.sources} ${sources.join(", ")}`, { size: 30, color: "#4d6158" });
-  y += 10; write(t.confirm, { size: 30, color: "#4d6158" });
+  if (c.note) write(c.note[lang], { size: 30, color: "#4b5e55" });
+  if (sources.length) write(`${t.sources} ${sources.join(", ")}`, { size: 30, color: "#4b5e55" });
+  y += 10; write(t.confirm, { size: 30, color: "#4b5e55" });
 
   if (pages.length > 1 && side > 280) return makeReport({ c, t, lang, sure, photo, map, sources, when, side: 280 });    // smaller photos, one page
 
   const jpgs = [];
   for (const [i, k] of pages.entries()) {
-    const f = k.getContext("2d"); f.fillStyle = "#4d6158"; f.font = font(400, 28);
+    const f = k.getContext("2d"); f.fillStyle = "#4b5e55"; f.font = font(400, 28);
     f.fillText(`${location.host}${location.pathname}`, M, H - 62, W - 2 * M - 160);
     f.textAlign = "right"; f.fillText(`${i + 1} / ${pages.length}`.replace(/\d/g, (d) => (lang === "bn" ? "০১২৩৪৫৬৭৮৯"[d] : d)), W - M, H - 62);
     jpgs.push(new Uint8Array(await (await new Promise((ok) => k.toBlob(ok, "image/jpeg", 0.9))).arrayBuffer()));

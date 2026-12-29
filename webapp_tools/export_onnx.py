@@ -1,8 +1,8 @@
 """Export the trained ConvNeXt-T checkpoint to one ONNX file for the browser app.
 
-    python webapp_tools/export_onnx.py convnext_tiny_seed42.pt docs/model
+    python webapp_tools/export_onnx.py best.pt docs/model
 
-The checkpoint comes from notebook 14 of https://github.com/mdnafijulislam/bean-paper. The exported graph takes a
+The checkpoint comes from notebook 15 of https://github.com/mdnafijulislam/bean-paper. The exported graph takes a
 224 x 224 RGB image (uint8) and returns
 
     logits  (1, 10)        class scores
@@ -35,7 +35,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from onnx import TensorProto, helper, numpy_helper
 
-TIMM_NAME, FILE = "convnext_tiny.fb_in1k", "convnext_layercam.onnx"
+TIMM_NAME, FILE = "convnext_tiny.fb_in22k_ft_in1k", "convnext_layercam.onnx"
 RUNTIME, RUNTIME_VERSION = Path(__file__).resolve().parents[1] / "docs/vendor/ort-wasm-simd-threaded.wasm", "1.31.1"   # onnxruntime-web
 
 

@@ -15,7 +15,7 @@ from pathlib import Path
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 STAMPED = ["index.html", *(f"js/{n}.js" for n in ("app", "classes", "text", "image", "decide", "leaf", "report", "worker"))]
 VERSIONED = ["app.css", *STAMPED[1:], "model/model.json", "vendor/ort.wasm.min.mjs"]                     # asked for with ?v=
-PLAIN = ["manifest.webmanifest", "vendor/ort-wasm-simd-threaded.mjs", "icons/icon-192.png"]             # asked for as they are
+PLAIN = ["manifest.webmanifest", "vendor/ort-wasm-simd-threaded.mjs", "icons/icon-192.png", "icons/leaf.webp"]             # asked for as they are
 MARK = re.compile(r'(\?v=|data-v="|const VERSION = ")[0-9a-f@]*(?=")')
 
 
