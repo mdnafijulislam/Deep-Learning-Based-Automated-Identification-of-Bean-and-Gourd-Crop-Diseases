@@ -14,7 +14,7 @@ The folder `docs/` is a complete static website: no build step. (GitHub Pages ca
 | `index.html`, `app.css`, `js/app.js`, `js/text.js` | Pages, style, behaviour, Bangla and English texts |
 | `js/classes.js` | The ten classes with symptoms, remedies, prevention and their sources |
 | `js/decide.js` | The rule for what the app says: a recognised class, “not recognised”, or “no bean or gourd found” |
-| `js/report.js` | The report as a PDF file, made in the browser |
+| `js/report.js` | The report as a PDF file and as pages for the preview, made in the browser |
 | `js/leaf.js` | Finds a leaf or fruit that is small on a plain surface and brings it closer |
 | `js/image.js` | Photo preparation, the same steps as in training |
 | `js/worker.js` | Loads and runs the model in the background |

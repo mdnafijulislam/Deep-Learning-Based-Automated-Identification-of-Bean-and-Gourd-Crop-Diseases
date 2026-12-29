@@ -4,7 +4,8 @@ export const TEXT = {
     title: "Check a bean or gourd plant from a photo",
     lead: "Give one clear photo of a leaf, pod or fruit of hyacinth bean or bottle gourd. The photo stays on your phone.",
     cropAsk: "Which plant is it?", cropFix: "Wrong plant? Choose the right one.", cropBean: "Bean", cropGourd: "Gourd",
-    take: "Take a photo", choose: "Choose a photo", again: "Check another photo", pdf: "Download report (PDF)", pdfBusy: "Making the report", pdfFail: "The report could not be made. Try again.", pdfPhoto: "The photo", pdfMap: "Where the app looked (bright = strong influence)",
+    take: "Take a photo", choose: "Choose a photo", again: "Check another photo", sure: (p) => `The app is ${p}% sure`, sureNote: "This is the app’s own estimate. It does not prove the disease.", sureNoteFine: "This is the app’s own estimate. It does not prove that the plant is healthy.",
+    preview: "See the report", close: "Close", zoom: "Tap the page to make it larger", pdf: "Download report (PDF)", pdfBusy: "Making the report", pdfFail: "The report could not be made. Try again.", pdfPhoto: "The photo", pdfMap: "Where the app looked (bright = strong influence)",
     tips: ["Take one leaf, one pod or one fruit in each photo, from close by, without other leaves or things behind it.", "Keep all of it inside the photo, near the middle. If it looks small on a plain surface, the app brings it closer by itself.", "Use daylight and hold still, so the photo is sharp."],
     tryTitle: "Or try an example photo", wipeMap: "Slide to see where the app looked", scaleLow: "Little influence", scaleHigh: "Strong influence",
     loading: (p) => `Getting the app ready: ${p}%. Needed only the first time.`, ready: "Ready. Works without internet from now on.",
@@ -29,6 +30,7 @@ export const TEXT = {
 <tr><td>The same, when the plant is named</td><td>75</td><td>6</td><td>19</td></tr>
 </table>
 <p>The app names a class only when it is at least 70% sure. That limit was chosen on the photos of the other teams, so that nine of ten names shown there are right. Each team’s photos were checked by a model that had never seen photos of that team; for three of the four teams this was a sister model, trained in the same way without that team.</p>
+<p>The percentage beside a name says how sure the app is, not how badly the plant is ill. On the photos of other teams, 85 of 100 names shown with 70 to 79% were right, and 92 of 100 names shown with 80% or more.</p>
 <p>Before that, the app looks whether the photo shows bean or gourd at all. It refused 1,989 of 2,028 photos of other plants, vegetables, landscapes, drawings, people, animals, screenshots and other things. 21 got a disease or healthy name by mistake, 19 of them among the 238 single leaves of other plants on white paper. It also refused 1 of our 590 test photos and 2 of 48 photos of other teams.</p>
 <p>Pods, fruits, halo blight and gray mold were never tested on photos from other teams.</p>
 <h2>What the colours mean</h2>
@@ -43,7 +45,8 @@ export const TEXT = {
     title: "ছবি দিয়ে শিম ও লাউ গাছের রোগ চিনুন",
     lead: "শিম বা লাউয়ের একটা পাতা বা ফলের পরিষ্কার ছবি দিন। ছবি আপনার ফোনেই থাকে, কোথাও পাঠানো হয় না।",
     cropAsk: "এটা কোন গাছ?", cropFix: "গাছ ভুল ধরেছে? ঠিকটা বেছে দিন।", cropBean: "শিম", cropGourd: "লাউ",
-    take: "ছবি তুলুন", choose: "ছবি বেছে নিন", again: "আরেকটা ছবি দেখুন", pdf: "রিপোর্ট নামান (PDF)", pdfBusy: "রিপোর্ট তৈরি হচ্ছে", pdfFail: "রিপোর্ট তৈরি হয়নি। আবার চেষ্টা করুন।", pdfPhoto: "আপনার ছবি", pdfMap: "অ্যাপ কোথায় দেখেছে (উজ্জ্বল = বেশি গুরুত্ব)",
+    take: "ছবি তুলুন", choose: "ছবি বেছে নিন", again: "আরেকটা ছবি দেখুন", sure: (p) => `অ্যাপ ${bnNum(p)}% নিশ্চিত`, sureNote: "এটা অ্যাপের নিজের হিসাব, রোগের প্রমাণ না।", sureNoteFine: "এটা অ্যাপের নিজের হিসাব, গাছ সুস্থ থাকার প্রমাণ না।",
+    preview: "রিপোর্ট দেখুন", close: "বন্ধ করুন", zoom: "বড় করে দেখতে পাতায় চাপ দিন", pdf: "রিপোর্ট নামান (PDF)", pdfBusy: "রিপোর্ট তৈরি হচ্ছে", pdfFail: "রিপোর্ট তৈরি হয়নি। আবার চেষ্টা করুন।", pdfPhoto: "আপনার ছবি", pdfMap: "অ্যাপ কোথায় দেখেছে (উজ্জ্বল = বেশি গুরুত্ব)",
     tips: ["কাছ থেকে একটা পাতা, একটা শিম বা একটা লাউয়ের ছবি তুলুন। পেছনে অন্য পাতা বা জিনিস যেন না থাকে।", "পুরোটা ছবির ভেতরে, মাঝামাঝি রাখুন। খালি জায়গার ওপর ছোট দেখালে অ্যাপ নিজেই সেটা কাছে এনে দেখে।", "দিনের আলোয় হাত স্থির রেখে তুলুন, যেন ছবি ঝাপসা না হয়।"],
     tryTitle: "অথবা নমুনা ছবি দিয়ে দেখুন", wipeMap: "অ্যাপ কোথায় দেখেছে, টেনে দেখুন", scaleLow: "কম গুরুত্ব", scaleHigh: "বেশি গুরুত্ব",
     loading: (p) => `অ্যাপ তৈরি হচ্ছে: ${bnNum(p)}%। শুধু প্রথমবার লাগবে।`, ready: "তৈরি। এখন থেকে ইন্টারনেট ছাড়াও চলবে।",
@@ -68,6 +71,7 @@ export const TEXT = {
 <tr><td>একই ছবি, গাছের নাম বলে দিলে</td><td>৭৫</td><td>৬</td><td>১৯</td></tr>
 </table>
 <p>অন্তত ৭০% নিশ্চিত হলে তবেই অ্যাপ নাম বলে। সীমাটা অন্য দলের ছবি দেখেই ঠিক করা, যাতে সেখানে দেখানো প্রতি দশটা নামের নয়টা ঠিক হয়। প্রতিটা দলের ছবি এমন model দিয়ে পরীক্ষা করা হয়েছে, যেটা ওই দলের ছবি আগে কখনো দেখেনি। চার দলের তিনটার জন্য এটা ছিল একই নিয়মে শেখানো আরেকটা model, যার শেখার ছবিতে ওই দলের ছবি ছিল না।</p>
+<p>নামের সাথে যে % দেখায়, তা অ্যাপ কতটা নিশ্চিত তার হিসাব। রোগ কতটা বেশি, তার হিসাব না। অন্য দলের ছবিতে ৭০ থেকে ৭৯% দেখানো ১০০টা নামের ৮৫টা ঠিক ছিল, আর ৮০% বা তার বেশি দেখানো ১০০টার ৯২টা।</p>
 <p>তার আগে অ্যাপ দেখে, ছবিটা আদৌ শিম বা লাউয়ের কি না। অন্য গাছ, সবজি, প্রাকৃতিক দৃশ্য, আঁকা ছবি, মানুষ, প্রাণী, স্ক্রিনশট আর অন্য জিনিসের ২,০২৮টা ছবির ১,৯৮৯টা অ্যাপ ফিরিয়ে দিয়েছে। ভুল করে নাম দিয়েছে ২১টায়, তার ১৯টাই সাদা কাগজে রাখা অন্য গাছের একটা পাতার ছবি (এমন ছবি ছিল ২৩৮টা)। আমাদের ৫৯০টা পরীক্ষার ছবির ১টা আর অন্য দলের ৪৮টা ছবির ২টাও অ্যাপ ফিরিয়ে দিয়েছে।</p>
 <p>শিম (ফল), লাউ (ফল), হ্যালো ব্লাইট আর ধূসর ছাতা রোগ অন্য দলের ছবি দিয়ে পরীক্ষা করা হয়নি।</p>
 <h2>রঙের মানে কী</h2>

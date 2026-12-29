@@ -1,9 +1,9 @@
-import { CLASSES, SOURCES } from "./classes.js?v=4c411f841350";
-import { TEXT, bnNum } from "./text.js?v=4c411f841350";
-import { modelSquare } from "./image.js?v=4c411f841350";
-import { makeReport } from "./report.js?v=4c411f841350";
+import { CLASSES, SOURCES } from "./classes.js?v=babf3259fb6c";
+import { TEXT, bnNum } from "./text.js?v=babf3259fb6c";
+import { modelSquare } from "./image.js?v=babf3259fb6c";
+import { makeReport } from "./report.js?v=babf3259fb6c";
 
-const VERSION = "4c411f841350";                       // written by webapp_tools/stamp.py, the same in every file
+const VERSION = "babf3259fb6c";                       // written by webapp_tools/stamp.py, the same in every file
 const $ = (id) => document.getElementById(id);
 const stored = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const asked = new URLSearchParams(location.search).get("lang");
@@ -11,7 +11,7 @@ let lang = asked in TEXT ? asked : stored("lang") in TEXT ? stored("lang") : "bn
 let t = TEXT[lang];
 let progress = 0, state = "loading", startup = null, last = null, photo = null, crop = "", checking = false, jobs = 0, updated = false;
 const waiting = new Map();
-const num = (x) => (lang === "bn" ? bnNum(x) : String(x));
+let report = null;                                         // the finished report of the result on the screen: { file, pages }
 
 // ---------------------------------------------------------------- one version of every file
 let cleaning = false;
@@ -33,7 +33,7 @@ async function startClean(found) {
 }
 
 // ---------------------------------------------------------------- model worker
-const worker = new Worker(new URL("worker.js?v=4c411f841350", import.meta.url), { type: "module" });
+const worker = new Worker(new URL("worker.js?v=babf3259fb6c", import.meta.url), { type: "module" });
 worker.onmessage = ({ data }) => {
   if (data.version !== VERSION) return startClean(data.version);
   if (data.type === "progress") { progress = data.value; showLoad(); }
@@ -87,7 +87,7 @@ function drawPhoto({ x, y, side }) {
 async function open(blob) {
   let next;
   try { next = await decode(blob); } catch { return showLoad(t.badFile); }
-  photo = next; last = null; crop = "";
+  photo = next; last = report = null; crop = "";
   drawPhoto(modelSquare(photo.width, photo.height));
   $("side").hidden = $("wipeRow").hidden = $("map").hidden = $("seam").hidden = true;
   if (location.hash === "#result") route(); else location.hash = "#result";
@@ -101,7 +101,7 @@ async function check() {
   try {
     const r = await classify(pixelsOf(photo), crop);
     if (mine !== photo) return;
-    checking = false; last = r; say(""); drawPhoto(r.view); drawMap(r.map); showResult();
+    checking = false; last = r; report = null; say(""); drawPhoto(r.view); drawMap(r.map); showResult();
     if (r.state === "ok") revealMap();
   } catch (e) { console.error(e); checking = false; say(state === "failed" ? t.loadFail : t.failed); }
 }
@@ -116,10 +116,13 @@ function facts(c, H = "h2") {
   return `${c.healthy ? `<${H}>${t.looks}</${H}><p>${c.look[lang]}</p>` : part(t.signs, c.signs)}${part(t.now, c.now)}${part(c.healthy ? t.todo : t.next, c.next)}
     ${c.note ? `<p class="fine-print">${c.note[lang]}</p>` : ""}${links ? `<p class="fine-print">${t.sources} ${links}</p>` : ""}`;
 }
+/** How sure the app is, in whole percent. Never 100. */
+const percent = () => Math.min(99, Math.round(last.sure * 100));
 function showResult() {
   const c = CLASSES[last.best], ok = last.state === "ok";
   if (ok) {
-    $("result").innerHTML = `<div class="verdict ${c.healthy ? "fine" : "sick"}"><p>${c.healthy ? t.fine : t.sick}</p><h1>${c.name[lang]}</h1><small>${t.crop[c.crop]}, ${t.part[c.part]}</small></div>`;
+    $("result").innerHTML = `<div class="verdict ${c.healthy ? "fine" : "sick"}"><p>${c.healthy ? t.fine : t.sick}</p><h1>${c.name[lang]}</h1><small>${t.crop[c.crop]}, ${t.part[c.part]}</small>
+      <p class="sure">${t.sure(percent())}</p><i class="gauge" style="--sure:${percent()}%"></i><small>${c.healthy ? t.sureNoteFine : t.sureNote}</small></div>`;
     $("facts").innerHTML = facts(c);
   } else {
     const [title, text] = last.state === "other" ? t.other_ : last.state === "mismatch" ? t.mismatch(t.crop[crop], t.of[crop]) : crop ? t.unknownNamed : t.unknown;
@@ -128,7 +131,7 @@ function showResult() {
   $("cropRow").hidden = last.state === "other";
   $("cropAsk").textContent = ok ? t.cropFix : t.cropAsk;
   document.querySelectorAll("[name=crop]").forEach((r) => { r.checked = r.value === (crop || (ok ? c.crop : "")); });
-  $("facts").hidden = $("pdf").hidden = $("confirm").hidden = !ok;
+  $("facts").hidden = $("reportRow").hidden = $("confirm").hidden = !ok;
   $("retry").hidden = ok;
   $("again").classList.toggle("main", !ok);
   $("wipeRow").hidden = $("map").hidden = $("seam").hidden = !ok;
@@ -171,10 +174,14 @@ function render() {
     `<article class="kind ${c.healthy ? "" : "sick"}"><img src="${sample(c)}" alt="" loading="lazy"><div><h3>${c.name[lang]}</h3>
      <p class="part">${t.part[c.part]}</p><p>${c.look[lang]}</p></div>${c.healthy ? "" : `<details><summary>${t.more}</summary><div class="facts">${facts(c, "h4")}</div></details>`}</article>`).join("")}</div>`).join("");
   showLoad();
+  report = null;
   if (last) showResult();
-  $("pdf").firstElementChild.textContent = t.pdf;
 }
 function route() {
+  const reading = location.hash === "#report" && !!report, box = $("report");
+  if (reading) { if (!box.open) box.showModal(); return; }
+  if (box.open) { box.close(); if (location.hash === "#result") return; }      // back to the result, at the same place
+  if (location.hash === "#report") history.replaceState(null, "", "#result");
   let id = ["check", "result", "classes", "about"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "check";
   if (id === "result" && !photo) { id = "check"; history.replaceState(null, "", "#check"); }
   document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== `page-${id}`; });
@@ -191,18 +198,37 @@ $("wipe").oninput = (e) => wipe(e.target.value);
 $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
 $("drop").ondragleave = () => $("drop").classList.remove("over");
 $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) open(f); };
-$("pdf").onclick = async () => {
-  const b = $("pdf"), c = CLASSES[last.best];
-  b.setAttribute("aria-disabled", "true"); b.firstElementChild.textContent = t.pdfBusy;
+/** Make the report once for every result; `b` is the button that asked for it. */
+async function getReport(b) {
+  if (report) return report;
+  const mine = last, label = b.firstElementChild, name = label.dataset.t, c = CLASSES[last.best], words = t;
+  b.setAttribute("aria-disabled", "true"); label.textContent = t.pdfBusy;
   try {
-    const file = await makeReport({ c, t, lang, photo: $("photo"), map: $("map"), sources: (c.src ?? []).map((k) => SOURCES[k][lang]) });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    b.firstElementChild.textContent = t.pdf;
-  } catch (e) { console.error(e); b.firstElementChild.textContent = t.pdfFail; }
+    const made = await makeReport({ c, t, lang, sure: percent(), photo: $("photo"), map: $("map"), sources: (c.src ?? []).map((k) => SOURCES[k][lang]) });
+    if (mine === last && words === t) report = made;           // else: another photo or language in the meantime
+    label.textContent = t[name];
+  } catch (e) { console.error(e); label.textContent = t.pdfFail; }
   b.removeAttribute("aria-disabled");
+  return report;
+}
+const save = async (e) => {
+  const r = await getReport(e.currentTarget);
+  if (!r) return;
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(r.file), download: r.file.name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 };
+$("pdf").onclick = $("reportSave").onclick = save;
+$("preview").onclick = async (e) => {
+  const r = await getReport(e.currentTarget);
+  if (!r) return;
+  $("sheets").replaceChildren(...r.pages);
+  $("sheets").classList.remove("large");
+  location.hash = "#report";                                  // the phone's back button closes the preview
+};
+$("reportClose").onclick = () => history.back();
+$("report").oncancel = (e) => { e.preventDefault(); history.back(); };       // Escape key
+$("sheets").onclick = () => $("sheets").classList.toggle("large");
 addEventListener("hashchange", route);
 
 // ---------------------------------------------------------------- speed test
@@ -245,7 +271,7 @@ if ("serviceWorker" in navigator && isSecureContext) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (first && !cleaning) return;
     updated = true;
-    if (!photo || location.hash !== "#result") location.reload();
+    if (!photo || !["#result", "#report"].includes(location.hash)) location.reload();
   });
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
 }
