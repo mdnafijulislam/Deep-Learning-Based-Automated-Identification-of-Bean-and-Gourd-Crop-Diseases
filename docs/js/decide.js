@@ -4,7 +4,7 @@
 //   unknown   no class is probable enough
 //   ok        one class is recognised
 // Only "ok" shows a class with its symptoms and advice.
-import { CLASSES } from "./classes.js?v=69a0d316110f";
+import { CLASSES } from "./classes.js?v=4c411f841350";
 
 /** Smallest probability at which a class is shown. On photos of other teams nine of ten shown answers were right with 0.7. */
 export const LIMIT = 0.7;

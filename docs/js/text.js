@@ -29,7 +29,7 @@ export const TEXT = {
 <tr><td>The same, when the plant is named</td><td>75</td><td>6</td><td>19</td></tr>
 </table>
 <p>The app names a class only when it is at least 70% sure. That limit was chosen on the photos of the other teams, so that nine of ten names shown there are right. Each team’s photos were checked by a model that had never seen photos of that team; for three of the four teams this was a sister model, trained in the same way without that team.</p>
-<p>Before that, the app looks whether the photo shows bean or gourd at all. It refused 1,990 of 2,028 photos of other plants, vegetables, landscapes, drawings, people, animals, screenshots and other things. 21 got a disease or healthy name by mistake, 19 of them among the 238 single leaves of other plants on white paper. It also refused 1 of our 590 test photos and 3 of 48 photos of other teams.</p>
+<p>Before that, the app looks whether the photo shows bean or gourd at all. It refused 1,989 of 2,028 photos of other plants, vegetables, landscapes, drawings, people, animals, screenshots and other things. 21 got a disease or healthy name by mistake, 19 of them among the 238 single leaves of other plants on white paper. It also refused 1 of our 590 test photos and 2 of 48 photos of other teams.</p>
 <p>Pods, fruits, halo blight and gray mold were never tested on photos from other teams.</p>
 <h2>What the colours mean</h2>
 <p>The slider under the photo uncovers a map of the places that spoke most for the result (LayerCAM). The map is coarse, 7 by 7 cells, and it can light up the background too, even when the answer is right. Take it as a hint, not as proof.</p>
@@ -68,7 +68,7 @@ export const TEXT = {
 <tr><td>একই ছবি, গাছের নাম বলে দিলে</td><td>৭৫</td><td>৬</td><td>১৯</td></tr>
 </table>
 <p>অন্তত ৭০% নিশ্চিত হলে তবেই অ্যাপ নাম বলে। সীমাটা অন্য দলের ছবি দেখেই ঠিক করা, যাতে সেখানে দেখানো প্রতি দশটা নামের নয়টা ঠিক হয়। প্রতিটা দলের ছবি এমন model দিয়ে পরীক্ষা করা হয়েছে, যেটা ওই দলের ছবি আগে কখনো দেখেনি। চার দলের তিনটার জন্য এটা ছিল একই নিয়মে শেখানো আরেকটা model, যার শেখার ছবিতে ওই দলের ছবি ছিল না।</p>
-<p>তার আগে অ্যাপ দেখে, ছবিটা আদৌ শিম বা লাউয়ের কি না। অন্য গাছ, সবজি, প্রাকৃতিক দৃশ্য, আঁকা ছবি, মানুষ, প্রাণী, স্ক্রিনশট আর অন্য জিনিসের ২,০২৮টা ছবির ১,৯৯০টা অ্যাপ ফিরিয়ে দিয়েছে। ভুল করে নাম দিয়েছে ২১টায়, তার ১৯টাই সাদা কাগজে রাখা অন্য গাছের একটা পাতার ছবি (এমন ছবি ছিল ২৩৮টা)। আমাদের ৫৯০টা পরীক্ষার ছবির ১টা আর অন্য দলের ৪৮টা ছবির ৩টাও অ্যাপ ফিরিয়ে দিয়েছে।</p>
+<p>তার আগে অ্যাপ দেখে, ছবিটা আদৌ শিম বা লাউয়ের কি না। অন্য গাছ, সবজি, প্রাকৃতিক দৃশ্য, আঁকা ছবি, মানুষ, প্রাণী, স্ক্রিনশট আর অন্য জিনিসের ২,০২৮টা ছবির ১,৯৮৯টা অ্যাপ ফিরিয়ে দিয়েছে। ভুল করে নাম দিয়েছে ২১টায়, তার ১৯টাই সাদা কাগজে রাখা অন্য গাছের একটা পাতার ছবি (এমন ছবি ছিল ২৩৮টা)। আমাদের ৫৯০টা পরীক্ষার ছবির ১টা আর অন্য দলের ৪৮টা ছবির ২টাও অ্যাপ ফিরিয়ে দিয়েছে।</p>
 <p>শিম (ফল), লাউ (ফল), হ্যালো ব্লাইট আর ধূসর ছাতা রোগ অন্য দলের ছবি দিয়ে পরীক্ষা করা হয়নি।</p>
 <h2>রঙের মানে কী</h2>
 <p>ছবির নিচের দাগটা টানলে দেখা যায়, কোন জায়গাগুলো দেখে অ্যাপ এই উত্তর দিয়েছে (LayerCAM)। map-টা মোটা দাগের, মাত্র ৭ × ৭ ঘরের। উত্তর ঠিক হলেও পেছনের অংশ উজ্জ্বল দেখাতে পারে। তাই এটাকে ইঙ্গিত ধরুন, প্রমাণ নয়।</p>

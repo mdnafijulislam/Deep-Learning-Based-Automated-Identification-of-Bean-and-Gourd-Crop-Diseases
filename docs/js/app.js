@@ -1,9 +1,9 @@
-import { CLASSES, SOURCES } from "./classes.js?v=69a0d316110f";
-import { TEXT, bnNum } from "./text.js?v=69a0d316110f";
-import { modelSquare } from "./image.js?v=69a0d316110f";
-import { makeReport } from "./report.js?v=69a0d316110f";
+import { CLASSES, SOURCES } from "./classes.js?v=4c411f841350";
+import { TEXT, bnNum } from "./text.js?v=4c411f841350";
+import { modelSquare } from "./image.js?v=4c411f841350";
+import { makeReport } from "./report.js?v=4c411f841350";
 
-const VERSION = "69a0d316110f";                       // written by webapp_tools/stamp.py, the same in every file
+const VERSION = "4c411f841350";                       // written by webapp_tools/stamp.py, the same in every file
 const $ = (id) => document.getElementById(id);
 const stored = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const asked = new URLSearchParams(location.search).get("lang");
@@ -33,7 +33,7 @@ async function startClean(found) {
 }
 
 // ---------------------------------------------------------------- model worker
-const worker = new Worker(new URL("worker.js?v=69a0d316110f", import.meta.url), { type: "module" });
+const worker = new Worker(new URL("worker.js?v=4c411f841350", import.meta.url), { type: "module" });
 worker.onmessage = ({ data }) => {
   if (data.version !== VERSION) return startClean(data.version);
   if (data.type === "progress") { progress = data.value; showLoad(); }
