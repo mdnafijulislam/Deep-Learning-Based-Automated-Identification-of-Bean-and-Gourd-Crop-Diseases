@@ -6,6 +6,7 @@
     python webapp_tools/check_app.py originals manifest.csv PHOTOS ...             # every photo of the dataset through the upload button
     python webapp_tools/check_app.py update   OLD_DOCS                             # visitors who still have files of an older version
     python webapp_tools/check_app.py speed                                         # time, start, memory, download size
+    python webapp_tools/check_app.py download URL                                  # bytes that the live site sends on a first visit
     python webapp_tools/check_app.py offline                                       # second visit without network
     python webapp_tools/check_app.py report                                       # percentage, preview and PDF
     python webapp_tools/check_app.py install                                      # install button, steps by hand, installability
@@ -30,6 +31,7 @@ import platform
 import re
 import tempfile
 import threading
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import unquote
@@ -313,15 +315,13 @@ def speed(args):
         b.close()
     srv.shutdown()
     raw = {f.relative_to(ROOT / "docs").as_posix(): f.stat().st_size for f in app_files()}
-    text = {".js", ".mjs", ".css", ".html", ".json", ".webmanifest", ".wasm"}
-    sent = sum(len(gzip.compress(f.read_bytes(), 6)) if f.suffix in text else f.stat().st_size for f in app_files())
     cpu = next((x.split(":")[1].strip() for x in Path("/proc/cpuinfo").read_text().splitlines() if x.startswith("model name")), platform.processor()) \
         if Path("/proc/cpuinfo").exists() else platform.processor()
     return {**res, "cpu": cpu, "browser": f"Chromium {version}", "model_ms_without_map": without, "model_ms_with_map": with_map,
             "model_start_ms_first_visit": float(np.median(starts)),
             "ready_ms_later_visit": float(np.median(again)), "renderer_peak_memory_MB": memory,
             "model_file_MB": raw["model/convnext_layercam.onnx"] / 1e6, "runtime_file_MB": raw["vendor/ort-wasm-simd-threaded.wasm"] / 1e6,
-            "all_files_MB": sum(raw.values()) / 1e6, "all_files_gzip_MB": sent / 1e6}
+            "all_files_MB": sum(raw.values()) / 1e6}
 
 
 def peak_memory_mb() -> float | None:
@@ -392,6 +392,18 @@ def report(args):
         b.close()
     srv.shutdown()
     return res
+
+
+def download(args):
+    """Size of all files of the app as the live site sends them. GitHub Pages compresses the model and the runtime, too."""
+    sent, plain = 0, 0
+    for f in app_files():
+        req = urllib.request.Request(args.url.rstrip("/") + "/" + f.relative_to(ROOT / "docs").as_posix(), headers={"Accept-Encoding": "gzip"})
+        with urllib.request.urlopen(req) as res:
+            data, packed = res.read(), res.headers.get("Content-Encoding") == "gzip"
+        assert (gzip.decompress(data) if packed else data) == f.read_bytes(), f"{f.name}: the live site has another version"
+        sent, plain = sent + len(data), plain + f.stat().st_size
+    return {"url": args.url, "files": len(app_files()), "sent_MB": sent / 1e6, "unpacked_MB": plain / 1e6}
 
 
 PHONES = {
@@ -506,6 +518,8 @@ def main():
     u.add_argument("old")
     v = sub.add_parser("speed")
     v.add_argument("--runs", type=int, default=100)
+    w = sub.add_parser("download")
+    w.add_argument("url")
     sub.add_parser("offline")
     sub.add_parser("report")
     sub.add_parser("install")
@@ -515,7 +529,7 @@ def main():
     c.add_argument("unknown", help="photo for the screen \"not recognised\"")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
-    res = {"accuracy": accuracy, "scope": scope, "labelled": labelled, "originals": originals, "update": update, "speed": speed, "offline": offline, "report": report, "install": install, "screens": screens}[args.what](args)
+    res = {"accuracy": accuracy, "scope": scope, "labelled": labelled, "originals": originals, "update": update, "speed": speed, "offline": offline, "download": download, "report": report, "install": install, "screens": screens}[args.what](args)
     if args.what != "screens":
         (OUT / f"{args.what}.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))
