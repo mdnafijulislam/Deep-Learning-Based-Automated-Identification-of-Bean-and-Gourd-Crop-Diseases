@@ -400,7 +400,7 @@ def screens(args):
     srv, url = serve()
     with sync_playwright() as p:
         b = launch(p)
-        page = b.new_context(viewport={"width": 300, "height": 580}, device_scale_factor=3, reduced_motion="reduce").new_page()
+        page = b.new_context(viewport={"width": 300, "height": 700}, device_scale_factor=3, reduced_motion="reduce").new_page()
         page.goto(url + "?lang=en")
         page.wait_for_function(READY, timeout=60000)
         page.wait_for_timeout(500)
