@@ -16,7 +16,7 @@
  "file": "convnext_layercam.onnx",
  "bytes": 29626468,
  "float32_bytes": 112091476,
- "sha256": "a88b86d0de3b2cab049b5ad144769c2ae66ad4cdf81ec4577b426616cd60ad2b",
+ "sha256": "f9395df1d6c3a3864b43cbac138684390d1ad4bf52891d865a8722b03342a4df",
  "runtime_version": "1.31.1",
  "runtime_bytes": 14848852
 }
