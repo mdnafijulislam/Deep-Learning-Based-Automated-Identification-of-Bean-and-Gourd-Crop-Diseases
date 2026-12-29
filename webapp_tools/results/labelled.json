@@ -1,0 +1,36 @@
+{
+ "other teams: bg8": {
+  "photos": 12,
+  "right": 12
+ },
+ "other teams: ewu2024": {
+  "photos": 12,
+  "right": 12
+ },
+ "other teams: hasan2024": {
+  "photos": 12,
+  "right": 11,
+  "other": 1
+ },
+ "other teams: sirajganj2025": {
+  "photos": 12,
+  "right": 7,
+  "wrong name": 3,
+  "other": 1,
+  "unknown": 1
+ },
+ "small plant on dark cloth, test": {
+  "photos": 562,
+  "right": 491,
+  "unknown": 37,
+  "other": 30,
+  "wrong name": 4
+ },
+ "small plant on dark cloth, val": {
+  "photos": 592,
+  "right": 530,
+  "unknown": 41,
+  "other": 18,
+  "wrong name": 3
+ }
+}

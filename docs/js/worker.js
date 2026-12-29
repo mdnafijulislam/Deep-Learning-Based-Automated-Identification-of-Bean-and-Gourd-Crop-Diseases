@@ -1,9 +1,10 @@
 // Runs the model off the main thread, so the page stays responsive. Everything happens on the device.
-import * as ort from "../vendor/ort.wasm.min.mjs?v=c56b8dcd96de";
-import { prepare, upsampleMap, INPUT } from "./image.js?v=c56b8dcd96de";
-import { decide } from "./decide.js?v=c56b8dcd96de";
+import * as ort from "../vendor/ort.wasm.min.mjs?v=69a0d316110f";
+import { closeUp, cut } from "./leaf.js?v=69a0d316110f";
+import { modelSquare, prepare, upsampleMap, INPUT } from "./image.js?v=69a0d316110f";
+import { decide } from "./decide.js?v=69a0d316110f";
 
-const VERSION = "c56b8dcd96de";
+const VERSION = "69a0d316110f";
 const base = new URL("../", import.meta.url);
 const tell = (message, move = []) => postMessage({ version: VERSION, ...message }, move);
 let session = null;
@@ -33,7 +34,7 @@ async function load(path, version, onBytes) {
 
 async function start() {
   const t0 = performance.now();
-  const info = await (await fetch(new URL("model/model.json?v=c56b8dcd96de", base))).json();
+  const info = await (await fetch(new URL("model/model.json?v=69a0d316110f", base))).json();
   const total = info.bytes + info.runtime_bytes;
   let got = 0;
   const step = (n) => { got += n; tell({ type: "progress", value: Math.min(1, got / total) }); };
@@ -61,14 +62,16 @@ onmessage = async ({ data: job }) => {
   try {
     await ready;
     const t0 = performance.now();
-    const input = prepare({ data: new Uint8ClampedArray(job.pixels), width: job.width, height: job.height, channels: 4 });
+    const photo = { data: new Uint8ClampedArray(job.pixels), width: job.width, height: job.height, channels: 4 }, turned = job.width > job.height;
+    const near = closeUp(photo), used = near ? cut(photo, near) : photo, part = modelSquare(used.width, used.height);
+    const input = prepare(used, turned), view = near ? { ...part, x: near.x + part.x, y: near.y + part.y } : part;       // view: what the model sees
     const t1 = performance.now();
-    const out = await session.run({ image: new ort.Tensor("uint8", input.data, [1, INPUT, INPUT, 3]) });
+    const out = await session.run({ image: new ort.Tensor("uint8", input, [1, INPUT, INPUT, 3]) });
     const t2 = performance.now();
     const probs = softmax(out.logits.data);
     const scope = out.scope.data[0], answer = decide(probs, scope, job.crop);
-    const map = upsampleMap(out.cams.data.subarray(answer.best * 49, answer.best * 49 + 49), input.turned);
-    tell({ type: "result", id: job.id, ...answer, probs, scope, map, prepareMs: t1 - t0, modelMs: t2 - t1, mapMs: performance.now() - t2 }, [map.buffer]);
+    const map = upsampleMap(out.cams.data.subarray(answer.best * 49, answer.best * 49 + 49), turned);
+    tell({ type: "result", id: job.id, ...answer, probs, scope, map, view, closer: !!near, prepareMs: t1 - t0, modelMs: t2 - t1, mapMs: performance.now() - t2 }, [map.buffer]);
   } catch (e) {
     tell({ type: "error", id: job.id, message: String(e) });
   }

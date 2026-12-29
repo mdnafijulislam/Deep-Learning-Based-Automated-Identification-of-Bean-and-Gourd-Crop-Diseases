@@ -5,6 +5,7 @@
 
 const sinc = (x) => (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x));
 const FILTERS = {
+  box: { support: 0.5, f: (x) => (x > -0.5 && x <= 0.5 ? 1 : 0) },
   lanczos: { support: 3, f: (x) => (Math.abs(x) < 3 ? sinc(x) * sinc(x / 3) : 0) },
   bicubic: {
     support: 2,
@@ -66,7 +67,8 @@ export function resizeBox(src, outW, outH, box, filterName, offset = { x: 0, y: 
 }
 
 export const INPUT = 224;
-const SHORT = 768, LONG = 960, MID = 256;
+export const MID = 256;
+const SHORT = 768, LONG = 960;
 
 /** The part of the photo that the model sees: a centred square, 87.5% of the short side. */
 export function modelSquare(width, height) {
@@ -74,9 +76,9 @@ export function modelSquare(width, height) {
   return { x: (width - side) / 2, y: (height - side) / 2, side };
 }
 
-/** RGBA photo -> 224 x 224 x 3 bytes. Landscape photos are turned by 90 degrees, as in training; `turned` says so. */
-export function prepare(photo) {
-  const { width, height } = photo, turned = width > height;
+/** RGBA photo -> 224 x 224 x 3 bytes. Landscape photos are turned by 90 degrees, as in training. */
+export function prepare(photo, turned = photo.width > photo.height) {
+  const { width, height } = photo;
   const k = SHORT / Math.min(width, height);
   const rw = Math.round(width * k), rh = Math.round(height * k);
   const cw = turned ? Math.min(rw, LONG) : rw, ch = turned ? rh : Math.min(rh, LONG);   // 4:5 crop
@@ -89,7 +91,7 @@ export function prepare(photo) {
   const first = resizeBox(photo, rw, rh, { x0: cx + x0, x1: cx + x1, y0: cy + y0, y1: cy + y1 }, "lanczos");
   const small = resizeBox(first, mw, mh, { x0: left, x1: left + INPUT, y0: top, y1: top + INPUT }, "bicubic",
     { x: x0, y: y0, width: cw, height: ch });
-  return { data: turned ? turnLeft(small.data) : new Uint8Array(small.data.buffer), turned };
+  return turned ? turnLeft(small.data) : new Uint8Array(small.data.buffer);
 }
 
 /** 90 degrees counter-clockwise, as PIL's ROTATE_90. */

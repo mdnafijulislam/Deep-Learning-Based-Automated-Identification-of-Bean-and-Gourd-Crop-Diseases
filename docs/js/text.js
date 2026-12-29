@@ -5,7 +5,7 @@ export const TEXT = {
     lead: "Give one clear photo of a leaf, pod or fruit of hyacinth bean or bottle gourd. The photo stays on your phone.",
     cropAsk: "Which plant is it?", cropFix: "Wrong plant? Choose the right one.", cropBean: "Bean", cropGourd: "Gourd",
     take: "Take a photo", choose: "Choose a photo", again: "Check another photo", pdf: "Download report (PDF)", pdfBusy: "Making the report", pdfFail: "The report could not be made. Try again.", pdfPhoto: "The photo", pdfMap: "Where the app looked (bright = strong influence)",
-    tips: ["Take one leaf, one pod or one fruit in each photo, from close by, without other leaves or things behind it.", "Keep it in the middle, with a little space on every side. The app looks only at the middle square of the photo.", "Use daylight and hold still, so the photo is sharp."],
+    tips: ["Take one leaf, one pod or one fruit in each photo, from close by, without other leaves or things behind it.", "Keep all of it inside the photo, near the middle. If it looks small on a plain surface, the app brings it closer by itself.", "Use daylight and hold still, so the photo is sharp."],
     tryTitle: "Or try an example photo", wipeMap: "Slide to see where the app looked", scaleLow: "Little influence", scaleHigh: "Strong influence",
     loading: (p) => `Getting the app ready: ${p}%. Needed only the first time.`, ready: "Ready. Works without internet from now on.",
     readyOnline: "Ready.", loadFail: "The app could not finish loading. Check the internet connection and open the page again.",
@@ -20,7 +20,7 @@ export const TEXT = {
     aboutTitle: "About this app", speedTitle: "Test the speed on this phone", speedLead: "Runs the check 50 times on an example photo and shows how long it took. Takes one to four minutes, depending on the phone.",
     speedRun: "Run the speed test", speedBusy: (i, n) => `Running: ${i} of ${n}`, speedCopy: "Copy the result", copied: "Copied",
     about: `
-<p>The app compares your photo with what it learned from 5,333 photos of hyacinth bean and bottle gourd: 2,916 of our own collection and 2,417 of three other teams. It uses a neural network, ConvNeXt-Tiny, that runs inside the browser. No photo is sent anywhere.</p>
+<p>The app compares your photo with what it learned from 5,333 photos of hyacinth bean and bottle gourd: 2,916 of our own collection and 2,417 of three other teams. It uses a neural network, ConvNeXt-Tiny, that runs inside the browser. A leaf that is small in the photo is first found and brought closer. No photo is sent anywhere.</p>
 <h2>How often is it right?</h2>
 <table>
 <tr><th>100 photos of</th><th>Right</th><th>Wrong</th><th>Not recognised</th></tr>
@@ -44,7 +44,7 @@ export const TEXT = {
     lead: "শিম বা লাউয়ের একটা পাতা বা ফলের পরিষ্কার ছবি দিন। ছবি আপনার ফোনেই থাকে, কোথাও পাঠানো হয় না।",
     cropAsk: "এটা কোন গাছ?", cropFix: "গাছ ভুল ধরেছে? ঠিকটা বেছে দিন।", cropBean: "শিম", cropGourd: "লাউ",
     take: "ছবি তুলুন", choose: "ছবি বেছে নিন", again: "আরেকটা ছবি দেখুন", pdf: "রিপোর্ট নামান (PDF)", pdfBusy: "রিপোর্ট তৈরি হচ্ছে", pdfFail: "রিপোর্ট তৈরি হয়নি। আবার চেষ্টা করুন।", pdfPhoto: "আপনার ছবি", pdfMap: "অ্যাপ কোথায় দেখেছে (উজ্জ্বল = বেশি গুরুত্ব)",
-    tips: ["কাছ থেকে একটা পাতা, একটা শিম বা একটা লাউয়ের ছবি তুলুন। পেছনে অন্য পাতা বা জিনিস যেন না থাকে।", "মাঝখানে রাখুন, চারপাশে একটু জায়গা রেখে। অ্যাপ ছবির মাঝের চারকোনা অংশটাই শুধু দেখে।", "দিনের আলোয় হাত স্থির রেখে তুলুন, যেন ছবি ঝাপসা না হয়।"],
+    tips: ["কাছ থেকে একটা পাতা, একটা শিম বা একটা লাউয়ের ছবি তুলুন। পেছনে অন্য পাতা বা জিনিস যেন না থাকে।", "পুরোটা ছবির ভেতরে, মাঝামাঝি রাখুন। খালি জায়গার ওপর ছোট দেখালে অ্যাপ নিজেই সেটা কাছে এনে দেখে।", "দিনের আলোয় হাত স্থির রেখে তুলুন, যেন ছবি ঝাপসা না হয়।"],
     tryTitle: "অথবা নমুনা ছবি দিয়ে দেখুন", wipeMap: "অ্যাপ কোথায় দেখেছে, টেনে দেখুন", scaleLow: "কম গুরুত্ব", scaleHigh: "বেশি গুরুত্ব",
     loading: (p) => `অ্যাপ তৈরি হচ্ছে: ${bnNum(p)}%। শুধু প্রথমবার লাগবে।`, ready: "তৈরি। এখন থেকে ইন্টারনেট ছাড়াও চলবে।",
     readyOnline: "তৈরি।", loadFail: "অ্যাপ পুরোটা নামেনি। ইন্টারনেট সংযোগ দেখে পাতাটা আবার খুলুন।",
@@ -59,7 +59,7 @@ export const TEXT = {
     aboutTitle: "অ্যাপ সম্পর্কে", speedTitle: "এই ফোনে গতি মাপুন", speedLead: "একটা নমুনা ছবি ৫০ বার পরীক্ষা করে কত সময় লাগে দেখায়। phone অনুযায়ী এক থেকে চার মিনিট লাগতে পারে।",
     speedRun: "গতি মাপা শুরু করুন", speedBusy: (i, n) => `চলছে: ${bnNum(n)}-এর মধ্যে ${bnNum(i)}`, speedCopy: "ফলাফল কপি করুন", copied: "কপি হয়েছে",
     about: `
-<p>শিম ও লাউয়ের ৫,৩৩৩টা ছবি দেখে অ্যাপ যা শিখেছে, আপনার ছবি তার সাথে মিলিয়ে দেখে। এর ২,৯১৬টা আমাদের সংগ্রহের, ২,৪১৭টা অন্য তিন দলের তোলা। ভেতরে আছে ConvNeXt-Tiny নামের একটা neural network, যা ব্রাউজারের ভেতরেই চলে। কোনো ছবি কোথাও পাঠানো হয় না।</p>
+<p>শিম ও লাউয়ের ৫,৩৩৩টা ছবি দেখে অ্যাপ যা শিখেছে, আপনার ছবি তার সাথে মিলিয়ে দেখে। এর ২,৯১৬টা আমাদের সংগ্রহের, ২,৪১৭টা অন্য তিন দলের তোলা। ভেতরে আছে ConvNeXt-Tiny নামের একটা neural network, যা ব্রাউজারের ভেতরেই চলে। ছবিতে পাতা ছোট হলে অ্যাপ আগে পাতাটা খুঁজে কাছে আনে। কোনো ছবি কোথাও পাঠানো হয় না।</p>
 <h2>কতবার ঠিক বলে?</h2>
 <table>
 <tr><th>প্রতি ১০০টা ছবি</th><th>ঠিক</th><th>ভুল</th><th>চেনা যায়নি</th></tr>

@@ -2,6 +2,7 @@
 
     python webapp_tools/check_app.py accuracy TEST_PHOTOS predictions.csv.gz       # all test photos through the app
     python webapp_tools/check_app.py scope    photos.csv                           # other plants, things, other teams' photos
+    python webapp_tools/check_app.py labelled photos.csv                          # photos with a known class, e.g. of small_plants.py
     python webapp_tools/check_app.py originals manifest.csv PHOTOS ...             # every photo of the dataset through the upload button
     python webapp_tools/check_app.py update   OLD_DOCS                             # visitors who still have files of an older version
     python webapp_tools/check_app.py speed                                         # time, start, memory, download size
@@ -9,7 +10,7 @@
     python webapp_tools/check_app.py screens  OUT PHOTO UNKNOWN_PHOTO              # phone screens for the paper
 
 TEST_PHOTOS holds the original files named <image_id>.<ext>; predictions.csv.gz is the file written by notebook 14
-of the training code for the app model (ConvNeXt-T, seed 42). photos.csv has the columns path and kind. manifest.csv has the
+of the training code for the app model (ConvNeXt-T, seed 42). photos.csv has the columns path and kind, and label for "labelled". manifest.csv has the
 columns image_id, label and split. OLD_DOCS is docs/ of an older commit (git archive COMMIT docs). Results go to
 webapp_tools/results/. Set CHROMIUM to use an installed browser.
 Run "speed" alone on an idle computer.
@@ -131,6 +132,15 @@ def scope(args):
     t = pd.DataFrame({"file": t["path"].map(lambda f: Path(f).name), "kind": t["kind"], **said, "app_confidence": probs.max(1).round(5)})
     t.to_csv(OUT / "scope_predictions.csv", index=False)
     return {k: {"photos": len(g), **g["state"].value_counts().to_dict()} for k, g in t.groupby("kind")}
+
+
+def labelled(args):
+    """Photos with a known class: right, wrong name, not recognised, no bean or gourd found."""
+    t = pd.read_csv(args.table)
+    said, _ = run_photos(list(t["path"]))
+    t["result"] = np.where(said["state"] != "ok", said["state"], np.where(said["app_pred"] == t["label"], "right", "wrong name"))
+    t.assign(file=t["path"].map(lambda f: Path(f).name), answer=said["app_pred"])[["file", "kind", "label", "answer", "result"]].to_csv(OUT / "labelled_answers.csv", index=False)
+    return {k: {"photos": len(g), **g["result"].value_counts().to_dict()} for k, g in t.groupby("kind")}
 
 
 def upload(page, photo) -> str:
@@ -385,6 +395,8 @@ def main():
     a.add_argument("--limit", type=int)
     s = sub.add_parser("scope")
     s.add_argument("table")
+    k = sub.add_parser("labelled")
+    k.add_argument("table")
     g = sub.add_parser("originals")
     g.add_argument("manifest")
     g.add_argument("photos", nargs="+", help="folders with the original files")
@@ -400,7 +412,7 @@ def main():
     c.add_argument("unknown", help="photo for the screen \"not recognised\"")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
-    res = {"accuracy": accuracy, "scope": scope, "originals": originals, "update": update, "speed": speed, "offline": offline, "screens": screens}[args.what](args)
+    res = {"accuracy": accuracy, "scope": scope, "labelled": labelled, "originals": originals, "update": update, "speed": speed, "offline": offline, "screens": screens}[args.what](args)
     if args.what != "screens":
         (OUT / f"{args.what}.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))

@@ -1,9 +1,9 @@
-import { CLASSES, SOURCES } from "./classes.js?v=c56b8dcd96de";
-import { TEXT, bnNum } from "./text.js?v=c56b8dcd96de";
-import { modelSquare } from "./image.js?v=c56b8dcd96de";
-import { makeReport } from "./report.js?v=c56b8dcd96de";
+import { CLASSES, SOURCES } from "./classes.js?v=69a0d316110f";
+import { TEXT, bnNum } from "./text.js?v=69a0d316110f";
+import { modelSquare } from "./image.js?v=69a0d316110f";
+import { makeReport } from "./report.js?v=69a0d316110f";
 
-const VERSION = "c56b8dcd96de";                       // written by webapp_tools/stamp.py, the same in every file
+const VERSION = "69a0d316110f";                       // written by webapp_tools/stamp.py, the same in every file
 const $ = (id) => document.getElementById(id);
 const stored = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const asked = new URLSearchParams(location.search).get("lang");
@@ -27,13 +27,13 @@ async function startClean(found) {
   await new Promise((r) => { setTimeout(r, Math.max(0, last + 60000 - Date.now())); });
   for (const r of (await navigator.serviceWorker?.getRegistrations()) ?? []) await r.unregister();
   for (const k of self.caches ? await caches.keys() : []) if (k.startsWith("agrovision-app-")) await caches.delete(k);
-  const scripts = ["app", "classes", "text", "image", "report", "worker", "decide"].map((n) => `js/${n}.js?v=${VERSION}`);
+  const scripts = ["app", "classes", "text", "image", "report", "worker", "decide", "leaf"].map((n) => `js/${n}.js?v=${VERSION}`);
   await Promise.all(["./", ...scripts].map((f) => fetch(f, { cache: "reload" })));
   location.reload();
 }
 
 // ---------------------------------------------------------------- model worker
-const worker = new Worker(new URL("worker.js?v=c56b8dcd96de", import.meta.url), { type: "module" });
+const worker = new Worker(new URL("worker.js?v=69a0d316110f", import.meta.url), { type: "module" });
 worker.onmessage = ({ data }) => {
   if (data.version !== VERSION) return startClean(data.version);
   if (data.type === "progress") { progress = data.value; showLoad(); }
@@ -76,14 +76,19 @@ async function decode(blob) {
 }
 const pixelsOf = (c) => c.getContext("2d").getImageData(0, 0, c.width, c.height);
 
+/** Show the part of the photo that the model sees. */
+function drawPhoto({ x, y, side }) {
+  const p = $("photo"), g = p.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  g.drawImage(photo, x, y, side, side, 0, 0, p.width, p.height);
+}
+
 /** A new photo: show it on the result page and check it. Nothing from the photo before is kept, the named crop included. */
 async function open(blob) {
   let next;
   try { next = await decode(blob); } catch { return showLoad(t.badFile); }
   photo = next; last = null; crop = "";
-  const s = modelSquare(photo.width, photo.height), p = $("photo"), g = p.getContext("2d");
-  g.imageSmoothingQuality = "high";
-  g.drawImage(photo, s.x, s.y, s.side, s.side, 0, 0, p.width, p.height);
+  drawPhoto(modelSquare(photo.width, photo.height));
   $("side").hidden = $("wipeRow").hidden = $("map").hidden = $("seam").hidden = true;
   if (location.hash === "#result") route(); else location.hash = "#result";
   showLoad();
@@ -96,7 +101,7 @@ async function check() {
   try {
     const r = await classify(pixelsOf(photo), crop);
     if (mine !== photo) return;
-    checking = false; last = r; say(""); drawMap(r.map); showResult();
+    checking = false; last = r; say(""); drawPhoto(r.view); drawMap(r.map); showResult();
     if (r.state === "ok") revealMap();
   } catch (e) { console.error(e); checking = false; say(state === "failed" ? t.loadFail : t.failed); }
 }
