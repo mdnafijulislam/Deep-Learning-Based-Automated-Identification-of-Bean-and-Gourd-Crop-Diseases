@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn" data-v="4c411f841350">
+<html lang="bn" data-v="babf3259fb6c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preload" href="fonts/anek-bangla-bengali-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=4c411f841350">
+<link rel="stylesheet" href="app.css?v=babf3259fb6c">
 </head>
 <body>
 <header class="bar">
@@ -69,7 +69,10 @@
       </div>
       <div class="side" id="side" hidden>
         <div id="result" aria-live="polite"></div>
-        <button class="btn main" id="pdf" type="button"><span data-t="pdf"></span></button>
+        <div class="report-row" id="reportRow">
+          <button class="btn" id="preview" type="button"><span data-t="preview"></span></button>
+          <button class="btn main" id="pdf" type="button"><span data-t="pdf"></span></button>
+        </div>
         <div class="facts" id="facts"></div>
         <fieldset class="crop" id="cropRow">
           <legend id="cropAsk"></legend>
@@ -99,6 +102,15 @@
     <button class="btn" id="speedCopy" type="button" data-t="speedCopy" hidden></button>
   </section>
 </main>
-<script type="module" src="js/app.js?v=4c411f841350"></script>
+
+<dialog id="report" aria-labelledby="reportTitle">
+  <div class="report-bar">
+    <h2 id="reportTitle" data-t="zoom"></h2>
+    <button class="btn main" id="reportSave" type="button"><span data-t="pdf"></span></button>
+    <button class="btn" id="reportClose" type="button" data-t="close"></button>
+  </div>
+  <div class="sheets" id="sheets"></div>
+</dialog>
+<script type="module" src="js/app.js?v=babf3259fb6c"></script>
 </body>
 </html>

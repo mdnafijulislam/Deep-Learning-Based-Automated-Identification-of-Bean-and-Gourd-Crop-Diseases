@@ -3,8 +3,8 @@
 const W = 1654, H = 2339, M = 130;       // A4 at 200 dots per inch
 const font = (weight, size) => `${weight} ${size}px "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif`;
 
-/** c: class, t: texts, photo and map: canvases of the result page. Returns a File. */
-export async function makeReport({ c, t, lang, photo, map, sources, when = new Date(), side = 420 }) {
+/** c: class, t: texts, sure: percent, photo and map: canvases of the result page. Returns the PDF file and its pages as canvases. */
+export async function makeReport({ c, t, lang, sure, photo, map, sources, when = new Date(), side = 420 }) {
   await Promise.all([400, 650, 700].map((w) => document.fonts.load(font(w, 30), "অ আ A")));
   const pages = [];
   let g, y;
@@ -41,11 +41,12 @@ export async function makeReport({ c, t, lang, photo, map, sources, when = new D
   g.fillText(when.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { dateStyle: "long", timeStyle: "short" }), W - M, 104); g.textAlign = "left";
   y = 210;
   const box = y, back = c.healthy ? "#dff3e7" : "#fdebe5", mark = c.healthy ? "#0a6345" : "#a32a12";
-  g.fillStyle = back; g.beginPath(); g[g.roundRect ? "roundRect" : "rect"](M, y, W - 2 * M, 225, 24); g.fill();
+  g.fillStyle = back; g.beginPath(); g[g.roundRect ? "roundRect" : "rect"](M, y, W - 2 * M, 275, 24); g.fill();
   y += 24; write(c.healthy ? t.fine : t.sick, { x: M + 40, size: 36, weight: 650, color: mark, lead: 1.3 });
   write(c.name[lang], { x: M + 40, size: 62, weight: 700, lead: 1.25 });
   write(`${t.crop[c.crop]}, ${t.part[c.part]}`, { x: M + 40, color: "#4d6158", lead: 1.3 });
-  y = box + 225 + 34;
+  write(`${t.sure(sure)}${lang === "bn" ? "।" : "."} ${c.healthy ? t.sureNoteFine : t.sureNote}`, { x: M + 40, width: W - 2 * M - 80, size: 32, weight: 650, color: mark, lead: 1.3 });
+  y = box + 275 + 34;
   g.imageSmoothingQuality = "high";
   g.drawImage(photo, M, y, side, side); g.drawImage(photo, M + side + 50, y, side, side); g.drawImage(map, M + side + 50, y, side, side);
   y += side + 12;
@@ -61,7 +62,7 @@ export async function makeReport({ c, t, lang, photo, map, sources, when = new D
   if (sources.length) write(`${t.sources} ${sources.join(", ")}`, { size: 30, color: "#4d6158" });
   y += 10; write(t.confirm, { size: 30, color: "#4d6158" });
 
-  if (pages.length > 1 && side > 280) return makeReport({ c, t, lang, photo, map, sources, when, side: 280 });    // smaller photos, one page
+  if (pages.length > 1 && side > 280) return makeReport({ c, t, lang, sure, photo, map, sources, when, side: 280 });    // smaller photos, one page
 
   const jpgs = [];
   for (const [i, k] of pages.entries()) {
@@ -71,7 +72,8 @@ export async function makeReport({ c, t, lang, photo, map, sources, when = new D
     jpgs.push(new Uint8Array(await (await new Promise((ok) => k.toBlob(ok, "image/jpeg", 0.9))).arrayBuffer()));
   }
   const day = `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, "0")}-${String(when.getDate()).padStart(2, "0")}`;
-  return new File([pdf(jpgs)], `AgroVision_${c.name.en.replace(/[^A-Za-z]+/g, "_")}_${day}.pdf`, { type: "application/pdf" });
+  const file = new File([pdf(jpgs)], `AgroVision_${c.name.en.replace(/[^A-Za-z]+/g, "_")}_${day}.pdf`, { type: "application/pdf" });
+  return { file, pages };
 }
 
 /** A PDF with one full-page JPEG on every page. */

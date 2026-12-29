@@ -1,7 +1,7 @@
 // Finds one leaf, pod or fruit that is small in the photo, so that the model can look at it from close by.
 // Works for a plant on a plain surface (cloth, paper, ground): the rim of the photo tells the colour of the surface, and what
 // differs from it is the plant. When anything is doubtful, find() returns null and the photo is used as it is.
-import { resizeBox, INPUT, MID } from "./image.js?v=4c411f841350";
+import { resizeBox, INPUT, MID } from "./image.js?v=babf3259fb6c";
 
 const N = 192;                    // the search runs on a copy with this short side
 /** A plant smaller than this share of the model's square is brought closer. Larger ones look like the training photos already. */

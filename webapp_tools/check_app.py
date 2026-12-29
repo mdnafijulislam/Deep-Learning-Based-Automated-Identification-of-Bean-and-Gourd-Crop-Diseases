@@ -7,6 +7,7 @@
     python webapp_tools/check_app.py update   OLD_DOCS                             # visitors who still have files of an older version
     python webapp_tools/check_app.py speed                                         # time, start, memory, download size
     python webapp_tools/check_app.py offline                                       # second visit without network
+    python webapp_tools/check_app.py report                                       # percentage, preview and PDF
     python webapp_tools/check_app.py screens  OUT PHOTO UNKNOWN_PHOTO              # phone screens for the paper
 
 TEST_PHOTOS holds the original files named <image_id>.<ext>; predictions.csv.gz is the file written by notebook 14
@@ -356,6 +357,42 @@ def offline(args):
     return {"works_without_network": True, "example": name}
 
 
+def report(args):
+    """Percentage, preview and download of the report, for all ten example photos in both languages."""
+    srv, url = serve()
+    res = {}
+    digits = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+    with sync_playwright() as p:
+        b = launch(p)
+        for lang in ("bn", "en"):
+            page = b.new_context(viewport={"width": 390, "height": 780}, accept_downloads=True, reduced_motion="reduce").new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(url + f"?lang={lang}")
+            page.wait_for_function(READY, timeout=60000)
+            for photo in sorted((ROOT / "docs" / "samples").glob("*.jpg")):
+                page.evaluate("() => { location.hash = '#check'; }")
+                upload(page, photo)
+                sure = int(re.search(r"\d+", page.inner_text(".sure").translate(digits)).group())
+                right = page.evaluate(CHECK, "samples/" + photo.name)
+                assert sure == min(99, round(100 * max(right[3:]))), (photo.name, sure)
+                page.click("#preview")
+                page.wait_for_selector("#report[open] canvas")
+                pages = page.locator("#sheets canvas").count()
+                with page.expect_download() as d:
+                    page.click("#reportSave")
+                pdf = Path(d.value.path()).read_bytes()
+                assert pdf.startswith(b"%PDF") and pdf.count(b"/Type /Page ") == pages
+                page.go_back()                                    # the phone's back button closes the preview only
+                page.wait_for_selector("#report", state="hidden")
+                assert page.evaluate("location.hash") == "#result" and page.is_visible("#side")
+                res[f"{photo.stem} {lang}"] = {"sure": sure, "pages": pages, "file": d.value.suggested_filename, "KB": round(len(pdf) / 1000)}
+            assert not errors, errors
+        b.close()
+    srv.shutdown()
+    return res
+
+
 def screens(args):
     """Phone screens for the paper (English, 3 pixels per CSS pixel): upload, result, advice and not recognised."""
     out = Path(args.out)
@@ -406,13 +443,14 @@ def main():
     v = sub.add_parser("speed")
     v.add_argument("--runs", type=int, default=100)
     sub.add_parser("offline")
+    sub.add_parser("report")
     c = sub.add_parser("screens")
     c.add_argument("out")
     c.add_argument("photo", help="photo for the result and advice screens")
     c.add_argument("unknown", help="photo for the screen \"not recognised\"")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
-    res = {"accuracy": accuracy, "scope": scope, "labelled": labelled, "originals": originals, "update": update, "speed": speed, "offline": offline, "screens": screens}[args.what](args)
+    res = {"accuracy": accuracy, "scope": scope, "labelled": labelled, "originals": originals, "update": update, "speed": speed, "offline": offline, "report": report, "screens": screens}[args.what](args)
     if args.what != "screens":
         (OUT / f"{args.what}.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))

@@ -1,10 +1,10 @@
 // Runs the model off the main thread, so the page stays responsive. Everything happens on the device.
-import * as ort from "../vendor/ort.wasm.min.mjs?v=4c411f841350";
-import { closeUp, cut } from "./leaf.js?v=4c411f841350";
-import { modelSquare, prepare, upsampleMap, INPUT } from "./image.js?v=4c411f841350";
-import { decide } from "./decide.js?v=4c411f841350";
+import * as ort from "../vendor/ort.wasm.min.mjs?v=babf3259fb6c";
+import { closeUp, cut } from "./leaf.js?v=babf3259fb6c";
+import { modelSquare, prepare, upsampleMap, INPUT } from "./image.js?v=babf3259fb6c";
+import { decide } from "./decide.js?v=babf3259fb6c";
 
-const VERSION = "4c411f841350";
+const VERSION = "babf3259fb6c";
 const base = new URL("../", import.meta.url);
 const tell = (message, move = []) => postMessage({ version: VERSION, ...message }, move);
 let session = null;
@@ -34,7 +34,7 @@ async function load(path, version, onBytes) {
 
 async function start() {
   const t0 = performance.now();
-  const info = await (await fetch(new URL("model/model.json?v=4c411f841350", base))).json();
+  const info = await (await fetch(new URL("model/model.json?v=babf3259fb6c", base))).json();
   const total = info.bytes + info.runtime_bytes;
   let got = 0;
   const step = (n) => { got += n; tell({ type: "progress", value: Math.min(1, got / total) }); };
