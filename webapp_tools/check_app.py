@@ -8,6 +8,7 @@
     python webapp_tools/check_app.py speed                                         # time, start, memory, download size
     python webapp_tools/check_app.py offline                                       # second visit without network
     python webapp_tools/check_app.py report                                       # percentage, preview and PDF
+    python webapp_tools/check_app.py install                                      # install button, steps by hand, installability
     python webapp_tools/check_app.py screens  OUT PHOTO UNKNOWN_PHOTO              # phone screens for the paper
 
 TEST_PHOTOS holds the original files named <image_id>.<ext>; views.csv.gz is the file written by notebook 15
@@ -257,7 +258,7 @@ def update(args):
 
 def app_files():
     skip = {".txt", ".nojekyll"}
-    return [f for f in (ROOT / "docs").rglob("*") if f.is_file() and f.suffix not in skip and f.name not in skip]
+    return [f for f in (ROOT / "docs").rglob("*") if f.is_file() and f.suffix not in skip and f.name not in skip and f.parent.name != "screens"]      # screens: only for the install window
 
 
 MAP_COST = """async (n) => {
@@ -393,6 +394,69 @@ def report(args):
     return res
 
 
+PHONES = {
+    "iphone": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+    "android": "Mozilla/5.0 (Android 13; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0",
+    "computer": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0",
+    "inside": "Mozilla/5.0 (Linux; Android 13; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/500.0;]",
+}
+
+
+def install(args):
+    """Can the browser install the app; the button with a stand-in for the browser's offer; the steps by hand; hidden once installed.
+    The browser's own install window cannot be driven from here."""
+    srv, url = serve()
+    manifest, res = json.loads((ROOT / "docs/manifest.webmanifest").read_text(encoding="utf-8")), {}
+    for x in manifest["screenshots"] + manifest["icons"]:
+        size = Image.open(ROOT / "docs" / x["src"]).size
+        assert "x".join(map(str, size)) == x["sizes"] and max(size) <= 2.3 * min(size), x["src"]
+    with sync_playwright() as p:
+        with tempfile.TemporaryDirectory() as profile:           # a private window can never install, so this needs a normal profile
+            exe = os.environ.get("CHROMIUM")
+            c = p.chromium.launch_persistent_context(profile, **({"executable_path": exe} if exe else {}))
+            c.add_init_script("addEventListener('beforeinstallprompt', () => { window.offered = true; });")
+            page = c.new_page()
+            page.goto(url)
+            page.wait_for_function(READY, timeout=60000)
+            page.mouse.click(5, 300)
+            page.wait_for_timeout(3000)
+            res["installability_errors"] = [e["errorId"] for e in c.new_cdp_session(page).send("Page.getInstallabilityErrors")["installabilityErrors"]]
+            res["browser_offered_installing"] = page.evaluate("!!window.offered")
+            c.close()
+        assert not res["installability_errors"]
+        b = launch(p)
+        page = b.new_page()
+        page.goto(url)
+        page.wait_for_function(READY, timeout=60000)
+        fake = """(answer) => { const e = new Event("beforeinstallprompt", { cancelable: true }); window.asked = (window.asked ?? 0);
+          e.prompt = () => { window.asked++; }; e.userChoice = Promise.resolve({ outcome: answer }); dispatchEvent(e); return e.defaultPrevented; }"""
+        for answer in ("dismissed", "accepted"):
+            assert page.evaluate(fake, answer)
+            page.click("#install")
+            page.wait_for_timeout(200)
+            res[f"after {answer}"] = {"asked": page.evaluate("window.asked"), "button": page.is_visible("#install"), "steps": page.is_visible("#howto")}
+        assert res["after dismissed"] == {"asked": 1, "button": True, "steps": False} and res["after accepted"] == {"asked": 2, "button": False, "steps": False}
+        for name, ua in PHONES.items():
+            for lang in ("bn", "en"):
+                page = b.new_context(user_agent=ua, viewport={"width": 390, "height": 780}).new_page()
+                page.goto(url + f"?lang={lang}")
+                page.click("#install")
+                res[f"{name} {lang}"] = page.locator("#howtoSteps li").all_inner_texts()
+                assert res[f"{name} {lang}"] == page.evaluate("([n, l]) => import(document.querySelector('script[type=module]').src.replace('app.js', 'text.js')).then((m) => m.TEXT[l].howto[n].map((x) => { const d = document.createElement('li'); d.innerHTML = x; return d.textContent; }))", [name, lang])
+                page.click("#howtoClose")
+                assert page.is_hidden("#howto")
+        c = b.new_context()
+        c.add_init_script("Object.defineProperty(navigator, 'standalone', { value: true });")                     # as on an iPhone home screen
+        page = c.new_page()
+        page.goto(url)
+        page.wait_for_function(READY, timeout=60000)
+        res["button_in_installed_app"] = page.is_visible("#install")
+        assert not res["button_in_installed_app"]
+        b.close()
+    srv.shutdown()
+    return res
+
+
 def screens(args):
     """Phone screens for the paper (English, 3 pixels per CSS pixel): upload, result, advice and not recognised."""
     out = Path(args.out)
@@ -444,13 +508,14 @@ def main():
     v.add_argument("--runs", type=int, default=100)
     sub.add_parser("offline")
     sub.add_parser("report")
+    sub.add_parser("install")
     c = sub.add_parser("screens")
     c.add_argument("out")
     c.add_argument("photo", help="photo for the result and advice screens")
     c.add_argument("unknown", help="photo for the screen \"not recognised\"")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
-    res = {"accuracy": accuracy, "scope": scope, "labelled": labelled, "originals": originals, "update": update, "speed": speed, "offline": offline, "report": report, "screens": screens}[args.what](args)
+    res = {"accuracy": accuracy, "scope": scope, "labelled": labelled, "originals": originals, "update": update, "speed": speed, "offline": offline, "report": report, "install": install, "screens": screens}[args.what](args)
     if args.what != "screens":
         (OUT / f"{args.what}.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))

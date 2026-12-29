@@ -1,7 +1,7 @@
 {
   "name": "AgroVision: bean and gourd disease check",
   "short_name": "AgroVision",
-  "description": "Checks a photo of a hyacinth bean or bottle gourd leaf, pod or fruit for disease. The photo stays on the phone.",
+  "description": "শিম বা লাউয়ের পাতা ও ফলের ছবি দেখে রোগ চেনার ফ্রি অ্যাপ। লক্ষণ, প্রতিকার আর করণীয় দেখায়। ছবি ফোনেই থাকে, ইন্টারনেট ছাড়াও চলে।",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -12,5 +12,15 @@
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
+  ],
+  "screenshots": [
+    { "src": "screens/first.jpg", "sizes": "780x1560", "type": "image/jpeg", "form_factor": "narrow", "label": "ছবি তুলুন বা বেছে নিন" },
+    { "src": "screens/result.jpg", "sizes": "780x1560", "type": "image/jpeg", "form_factor": "narrow", "label": "রোগের নাম আর অ্যাপ কতটা নিশ্চিত" },
+    { "src": "screens/advice.jpg", "sizes": "780x1560", "type": "image/jpeg", "form_factor": "narrow", "label": "লক্ষণ, প্রতিকার আর করণীয়" },
+    { "src": "screens/computer.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "কম্পিউটারে" }
+  ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://mdnafijulislam.github.io/Deep-Learning-Based-Automated-Identification-of-Bean-and-Gourd-Crop-Diseases/manifest.webmanifest" }
+  ],
+  "prefer_related_applications": false
 }

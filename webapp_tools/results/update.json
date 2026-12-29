@@ -4,7 +4,7 @@
   "answer": "\u09b6\u09bf\u09ae\u09c7\u09b0 \u09b9\u09cd\u09af\u09be\u09b2\u09cb \u09ac\u09cd\u09b2\u09be\u0987\u099f",
   "caches": [
    "agrovision-model",
-   "agrovision-app-289d780cdd3b"
+   "agrovision-app-5961d9b4887b"
   ]
  },
  "reload": {
@@ -12,7 +12,7 @@
   "answer": "\u09b6\u09bf\u09ae\u09c7\u09b0 \u09b9\u09cd\u09af\u09be\u09b2\u09cb \u09ac\u09cd\u09b2\u09be\u0987\u099f",
   "caches": [
    "agrovision-model",
-   "agrovision-app-289d780cdd3b"
+   "agrovision-app-5961d9b4887b"
   ]
  },
  "reload without cache": {
@@ -20,7 +20,7 @@
   "answer": "\u09b6\u09bf\u09ae\u09c7\u09b0 \u09b9\u09cd\u09af\u09be\u09b2\u09cb \u09ac\u09cd\u09b2\u09be\u0987\u099f",
   "caches": [
    "agrovision-model",
-   "agrovision-app-289d780cdd3b"
+   "agrovision-app-5961d9b4887b"
   ]
  },
  "reload without cache, server still sends an old file": {
@@ -28,7 +28,7 @@
   "answer": "\u09b6\u09bf\u09ae\u09c7\u09b0 \u09b9\u09cd\u09af\u09be\u09b2\u09cb \u09ac\u09cd\u09b2\u09be\u0987\u099f",
   "caches": [
    "agrovision-model",
-   "agrovision-app-289d780cdd3b"
+   "agrovision-app-5961d9b4887b"
   ]
  }
 }

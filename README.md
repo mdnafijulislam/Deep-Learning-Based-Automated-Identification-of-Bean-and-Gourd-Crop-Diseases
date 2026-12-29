@@ -22,6 +22,7 @@ The folder `docs/` is a complete static website: no build step. (GitHub Pages ca
 | `vendor/` | onnxruntime-web 1.31.1 (MIT) |
 | `fonts/` | Anek Bangla (SIL Open Font License) |
 | `sw.js` | Keeps the app for use without internet and stores only files that belong to one version |
+| `screens/` | Pictures for the browser's install window (named in `manifest.webmanifest`); not part of the first download |
 
 `webapp_tools/` holds the export of the model (`export_onnx.py`), the training of the bean-or-gourd check (`scope_check.py`) and the checks and
 measurements in a real browser (`check_app.py`), with their results in `results/`. `small_plants.py` makes the photos for testing `js/leaf.js`.

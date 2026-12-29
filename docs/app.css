@@ -24,6 +24,8 @@ a { color: var(--leaf-dark); }
 .bar nav { display: flex; gap: 1rem; margin-left: auto; font-size: 1rem; }
 .bar nav a { padding: .35rem 0; border-bottom: 2px solid transparent; }
 .bar nav a[aria-current] { border-color: var(--sprout); }
+#install { margin-left: .5rem; background: #fff; border: 1px solid #fff; color: var(--vine); font: inherit; font-size: .95rem; font-weight: 650; padding: .2rem .75rem; border-radius: 6px; cursor: pointer; }
+#install:hover { background: var(--sprout); border-color: var(--sprout); }
 #lang { background: none; border: 1px solid rgb(255 255 255 / .5); color: #fff; font: inherit; font-size: .95rem; padding: .2rem .65rem; border-radius: 6px; cursor: pointer; }
 
 main { max-width: 68rem; margin: 0 auto; }
@@ -101,6 +103,14 @@ input[type=range] { width: 100%; height: 2rem; margin: 0; accent-color: var(--le
 #again { width: 100%; max-width: 24rem; } #again { margin-top: 1.4rem; }
 #retry { margin-bottom: 0; }
 
+/* How to put the app on the home screen, where the browser has no button for it */
+#howto { width: min(26rem, calc(100% - 2rem)); padding: 1.4rem; border: 0; border-radius: 14px; background: var(--paper); color: var(--ink); }
+#howto::backdrop { background: rgb(6 56 43 / .75); }
+#howto ol { margin: .9rem 0 0; padding-left: 1.5rem; } #howto li + li { margin-top: .6rem; } #howto li::marker { color: var(--leaf); font-weight: 650; }
+#howto svg { width: 1.3em; height: 1.3em; vertical-align: -.3em; color: var(--leaf); }
+#howto p { margin-top: .9rem; color: var(--soft); }
+#howto .btn { width: 100%; margin-top: 1.2rem; }
+
 /* Preview of the report: the pages of the PDF, one below the other */
 #report { width: 100%; height: 100%; max-width: 60rem; max-height: 100%; padding: 0; border: 0; background: var(--mint); color: var(--ink); }
 #report[open] { display: flex; flex-direction: column; }
@@ -149,4 +159,4 @@ input[type=range] { width: 100%; height: 2rem; margin: 0; accent-color: var(--le
   .sheets canvas { max-width: 46rem; } .sheets.large canvas { width: 78rem; max-width: none; }
   .strip { margin-inline: 0; scroll-padding-inline: 4px; padding-inline: 4px; }
 }
-@media (max-width: 25rem) { .bar { flex-wrap: wrap; } .bar nav { order: 3; width: 100%; margin: 0; } #lang { margin-left: auto; } }
+@media (max-width: 25rem) { .bar { flex-wrap: wrap; } .bar nav { order: 3; width: 100%; margin: 0; } #install { margin-left: auto; } #install[hidden] + #lang { margin-left: auto; } }

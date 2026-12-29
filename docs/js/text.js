@@ -1,6 +1,13 @@
 export const TEXT = {
   en: {
     other: "বাংলা", navCheck: "Check", navClasses: "Diseases", navAbout: "About",
+    install: "Install", installTitle: "Put the app on this device",
+    howto: {
+      iphone: ["Tap the Share button <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3'/></svg>. It is next to the address. If you do not see it, tap ⋯ first.", "Scroll down and tap “Add to Home Screen”.", "Tap “Add”."],
+      android: ["Open the ⋮ menu of the browser.", "Tap “Install app” or “Add to Home screen”.", "Tap “Install”."],
+      computer: ["Click the install icon at the right end of the address bar.", "If there is none, open this page in Chrome or Edge."],
+      inside: ["This page is open inside another app. Open the ⋮ or ⋯ menu.", "Tap “Open in browser”, or open the page in Chrome (on an iPhone: Safari).", "Then tap “Install” here again."],
+    }, installNote: "The app is free. Open it once with internet from the new icon; after that it works without.",
     title: "Check a bean or gourd plant from a photo",
     lead: "Give one clear photo of a leaf, pod or fruit of hyacinth bean or bottle gourd. The photo stays on your phone.",
     cropAsk: "Which plant is it?", cropFix: "Wrong plant? Choose the right one.", cropBean: "Bean", cropGourd: "Gourd",
@@ -42,6 +49,13 @@ export const TEXT = {
   },
   bn: {
     other: "English", navCheck: "পরীক্ষা", navClasses: "রোগের তালিকা", navAbout: "অ্যাপ সম্পর্কে",
+    install: "ইনস্টল", installTitle: "অ্যাপটা এই ফোনে বা কম্পিউটারে রাখুন",
+    howto: {
+      iphone: ["শেয়ার বোতামে <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3'/></svg> চাপুন। এটা ঠিকানার পাশে থাকে। না দেখলে আগে ⋯ চাপুন।", "নিচে গিয়ে “Add to Home Screen” চাপুন।", "“Add” চাপুন।"],
+      android: ["ব্রাউজারের ⋮ মেনু খুলুন।", "“Install app” বা “Add to Home screen” চাপুন।", "“Install” চাপুন।"],
+      computer: ["ঠিকানার ঘরের ডান দিকে ইনস্টল চিহ্নে চাপুন।", "চিহ্নটা না থাকলে এই পাতা Chrome বা Edge-এ খুলুন।"],
+      inside: ["পাতাটা এখন অন্য অ্যাপের ভেতরে খোলা আছে। ⋮ বা ⋯ মেনু খুলুন।", "“Open in browser” চাপুন, বা পাতাটা Chrome-এ (আইফোনে Safari-তে) খুলুন।", "তারপর এখানে আবার “ইনস্টল” চাপুন।"],
+    }, installNote: "অ্যাপটা ফ্রি। নতুন আইকন থেকে একবার ইন্টারনেটসহ খুলুন, এরপর ইন্টারনেট ছাড়াও চলবে।",
     title: "ছবি দিয়ে শিম ও লাউ গাছের রোগ চিনুন",
     lead: "শিম বা লাউয়ের একটা পাতা বা ফলের পরিষ্কার ছবি দিন। ছবি আপনার ফোনেই থাকে, কোথাও পাঠানো হয় না।",
     cropAsk: "এটা কোন গাছ?", cropFix: "গাছ ভুল ধরেছে? ঠিকটা বেছে দিন।", cropBean: "শিম", cropGourd: "লাউ",
