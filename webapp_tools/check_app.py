@@ -1,6 +1,6 @@
 """Checks and measurements of the web app in a real browser (Chromium, driven by Playwright).
 
-    python webapp_tools/check_app.py accuracy TEST_PHOTOS predictions.csv.gz       # all test photos through the app
+    python webapp_tools/check_app.py accuracy TEST_PHOTOS views.csv.gz             # all test photos through the app
     python webapp_tools/check_app.py scope    photos.csv                           # other plants, things, other teams' photos
     python webapp_tools/check_app.py labelled photos.csv                          # photos with a known class, e.g. of small_plants.py
     python webapp_tools/check_app.py originals manifest.csv PHOTOS ...             # every photo of the dataset through the upload button
@@ -10,8 +10,8 @@
     python webapp_tools/check_app.py report                                       # percentage, preview and PDF
     python webapp_tools/check_app.py screens  OUT PHOTO UNKNOWN_PHOTO              # phone screens for the paper
 
-TEST_PHOTOS holds the original files named <image_id>.<ext>; predictions.csv.gz is the file written by notebook 14
-of the training code for the app model (ConvNeXt-T, seed 42). photos.csv has the columns path and kind, and label for "labelled". manifest.csv has the
+TEST_PHOTOS holds the original files named <image_id>.<ext>; views.csv.gz is the file written by notebook 15
+of the training code for the app model (runs/new_22k/final__sirajganj2025__seed42). photos.csv has the columns path and kind, and label for "labelled". manifest.csv has the
 columns image_id, label and split. OLD_DOCS is docs/ of an older commit (git archive COMMIT docs). Results go to
 webapp_tools/results/. Set CHROMIUM to use an installed browser.
 Run "speed" alone on an idle computer.
@@ -109,7 +109,7 @@ def run_photos(files, workers=3) -> tuple[pd.DataFrame, np.ndarray]:
 
 def accuracy(args):
     ref = pd.read_csv(args.predictions)
-    ref = ref[ref["part"] == "test"].set_index("image_id")
+    ref = ref[(ref["part"] == "ours") & (ref["view"] == "close")].set_index("image_id")
     names = {Path(f).stem: f for f in sorted(os.listdir(args.photos))}
     ids = [i for i in ref.index if i in names][:args.limit]
     print(f"{len(ids)} of {len(ref)} test photos found")
@@ -400,7 +400,7 @@ def screens(args):
     srv, url = serve()
     with sync_playwright() as p:
         b = launch(p)
-        page = b.new_context(viewport={"width": 300, "height": 580}, device_scale_factor=3, reduced_motion="reduce").new_page()
+        page = b.new_context(viewport={"width": 300, "height": 700}, device_scale_factor=3, reduced_motion="reduce").new_page()
         page.goto(url + "?lang=en")
         page.wait_for_function(READY, timeout=60000)
         page.wait_for_timeout(500)

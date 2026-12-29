@@ -1,122 +1,122 @@
 {
  "Bacterial_Pathogen bn": {
-  "sure": 91,
+  "sure": 93,
   "pages": 1,
   "file": "AgroVision_Bean_bacterial_pathogen_2026-12-29.pdf",
-  "KB": 377
+  "KB": 379
  },
  "Bean_Halo_Blight bn": {
-  "sure": 90,
+  "sure": 93,
   "pages": 1,
   "file": "AgroVision_Bean_halo_blight_2026-12-29.pdf",
-  "KB": 383
+  "KB": 382
  },
  "Bean_Healthy bn": {
   "sure": 94,
   "pages": 1,
   "file": "AgroVision_Healthy_bean_leaf_2026-12-29.pdf",
-  "KB": 211
+  "KB": 213
  },
  "Bean_No_Disease bn": {
-  "sure": 90,
+  "sure": 93,
   "pages": 1,
   "file": "AgroVision_Healthy_bean_pod_2026-12-29.pdf",
-  "KB": 206
+  "KB": 210
  },
  "Bean_Yellow_Mosaic bn": {
-  "sure": 90,
+  "sure": 94,
   "pages": 1,
   "file": "AgroVision_Bean_yellow_mosaic_2026-12-29.pdf",
   "KB": 397
  },
  "Gourd_Blossom_Rot bn": {
-  "sure": 92,
+  "sure": 93,
   "pages": 1,
   "file": "AgroVision_Gourd_blossom_rot_2026-12-29.pdf",
-  "KB": 395
+  "KB": 397
  },
  "Gourd_Downy_Mildew bn": {
-  "sure": 92,
+  "sure": 93,
   "pages": 1,
   "file": "AgroVision_Gourd_downy_mildew_2026-12-29.pdf",
   "KB": 385
  },
  "Gourd_Gray_Mold bn": {
-  "sure": 88,
+  "sure": 94,
   "pages": 1,
   "file": "AgroVision_Gourd_gray_mold_2026-12-29.pdf",
   "KB": 401
  },
  "Gourd_Healthy bn": {
-  "sure": 87,
+  "sure": 92,
   "pages": 1,
   "file": "AgroVision_Healthy_gourd_fruit_2026-12-29.pdf",
-  "KB": 230
+  "KB": 232
  },
  "Gourd_Healthy_Leaf bn": {
   "sure": 86,
   "pages": 1,
   "file": "AgroVision_Healthy_gourd_leaf_2026-12-29.pdf",
-  "KB": 234
+  "KB": 237
  },
  "Bacterial_Pathogen en": {
-  "sure": 91,
+  "sure": 93,
   "pages": 1,
   "file": "AgroVision_Bean_bacterial_pathogen_2026-12-29.pdf",
-  "KB": 381
+  "KB": 382
  },
  "Bean_Halo_Blight en": {
-  "sure": 90,
+  "sure": 93,
   "pages": 1,
   "file": "AgroVision_Bean_halo_blight_2026-12-29.pdf",
-  "KB": 385
+  "KB": 383
  },
  "Bean_Healthy en": {
   "sure": 94,
   "pages": 1,
   "file": "AgroVision_Healthy_bean_leaf_2026-12-29.pdf",
-  "KB": 214
+  "KB": 216
  },
  "Bean_No_Disease en": {
-  "sure": 90,
+  "sure": 93,
   "pages": 1,
   "file": "AgroVision_Healthy_bean_pod_2026-12-29.pdf",
-  "KB": 208
+  "KB": 211
  },
  "Bean_Yellow_Mosaic en": {
-  "sure": 90,
+  "sure": 94,
   "pages": 1,
   "file": "AgroVision_Bean_yellow_mosaic_2026-12-29.pdf",
   "KB": 388
  },
  "Gourd_Blossom_Rot en": {
-  "sure": 92,
+  "sure": 93,
   "pages": 1,
   "file": "AgroVision_Gourd_blossom_rot_2026-12-29.pdf",
-  "KB": 392
+  "KB": 393
  },
  "Gourd_Downy_Mildew en": {
-  "sure": 92,
+  "sure": 93,
   "pages": 1,
   "file": "AgroVision_Gourd_downy_mildew_2026-12-29.pdf",
   "KB": 377
  },
  "Gourd_Gray_Mold en": {
-  "sure": 88,
+  "sure": 94,
   "pages": 1,
   "file": "AgroVision_Gourd_gray_mold_2026-12-29.pdf",
   "KB": 389
  },
  "Gourd_Healthy en": {
-  "sure": 87,
+  "sure": 92,
   "pages": 1,
   "file": "AgroVision_Healthy_gourd_fruit_2026-12-29.pdf",
-  "KB": 235
+  "KB": 236
  },
  "Gourd_Healthy_Leaf en": {
   "sure": 86,
   "pages": 1,
   "file": "AgroVision_Healthy_gourd_leaf_2026-12-29.pdf",
-  "KB": 236
+  "KB": 239
  }
 }

@@ -26,12 +26,12 @@ export const TEXT = {
 <table>
 <tr><th>100 photos of</th><th>Right</th><th>Wrong</th><th>Not recognised</th></tr>
 <tr><td>Our own collection (590 test photos)</td><td>100</td><td>0</td><td>0</td></tr>
-<tr><td>Other teams (3,432 leaf photos)</td><td>52</td><td>6</td><td>42</td></tr>
-<tr><td>The same, when the plant is named</td><td>75</td><td>6</td><td>19</td></tr>
+<tr><td>Other teams (3,432 leaf photos)</td><td>70</td><td>6</td><td>24</td></tr>
+<tr><td>The same, when the plant is named</td><td>78</td><td>8</td><td>14</td></tr>
 </table>
-<p>The app names a class only when it is at least 70% sure. That limit was chosen on the photos of the other teams, so that nine of ten names shown there are right. Each team’s photos were checked by a model that had never seen photos of that team; for three of the four teams this was a sister model, trained in the same way without that team.</p>
-<p>The percentage beside a name says how sure the app is, not how badly the plant is ill. On the photos of other teams, 85 of 100 names shown with 70 to 79% were right, and 92 of 100 names shown with 80% or more.</p>
-<p>Before that, the app looks whether the photo shows bean or gourd at all. It refused 1,989 of 2,028 photos of other plants, vegetables, landscapes, drawings, people, animals, screenshots and other things. 21 got a disease or healthy name by mistake, 19 of them among the 238 single leaves of other plants on white paper. It also refused 1 of our 590 test photos and 2 of 48 photos of other teams.</p>
+<p>The app names a class only when it is at least 81% sure. That limit was chosen on the photos of the other teams, so that nine of ten names shown there are right. Each team’s photos were checked by a model that had never seen photos of that team; for three of the four teams this was a sister model, trained in the same way without that team.</p>
+<p>The percentage beside a name says how sure the app is, not how badly the plant is ill. On the photos of other teams, 75 of 100 names shown with 81 to 89% were right, and 97 of 100 names shown with 90% or more. When you name the plant yourself, it is 80 and 93. Of the 205 wrong names, 127 were downy mildew of gourd taken for gray mold.</p>
+<p>Before that, the app looks whether the photo shows bean or gourd at all. It refused 2,002 of 2,028 photos of other plants, vegetables, landscapes, drawings, people, animals, screenshots and other things. 14 got a disease or healthy name by mistake, 5 of them among the 238 single leaves of other plants on white paper. It also refused 1 of our 590 test photos and 40 of 600 bean leaves of the one team whose photos the model never learned from. The table above leaves this step out.</p>
 <p>Pods, fruits, halo blight and gray mold were never tested on photos from other teams.</p>
 <h2>What the colours mean</h2>
 <p>The slider under the photo uncovers a map of the places that spoke most for the result (LayerCAM). The map is coarse, 7 by 7 cells, and it can light up the background too, even when the answer is right. Take it as a hint, not as proof.</p>
@@ -67,12 +67,12 @@ export const TEXT = {
 <table>
 <tr><th>প্রতি ১০০টা ছবি</th><th>ঠিক</th><th>ভুল</th><th>চেনা যায়নি</th></tr>
 <tr><td>আমাদের সংগ্রহের (৫৯০টা পরীক্ষার ছবি)</td><td>১০০</td><td>০</td><td>০</td></tr>
-<tr><td>অন্য দলের (৩,৪৩২টা পাতার ছবি)</td><td>৫২</td><td>৬</td><td>৪২</td></tr>
-<tr><td>একই ছবি, গাছের নাম বলে দিলে</td><td>৭৫</td><td>৬</td><td>১৯</td></tr>
+<tr><td>অন্য দলের (৩,৪৩২টা পাতার ছবি)</td><td>৭০</td><td>৬</td><td>২৪</td></tr>
+<tr><td>একই ছবি, গাছের নাম বলে দিলে</td><td>৭৮</td><td>৮</td><td>১৪</td></tr>
 </table>
-<p>অন্তত ৭০% নিশ্চিত হলে তবেই অ্যাপ নাম বলে। সীমাটা অন্য দলের ছবি দেখেই ঠিক করা, যাতে সেখানে দেখানো প্রতি দশটা নামের নয়টা ঠিক হয়। প্রতিটা দলের ছবি এমন model দিয়ে পরীক্ষা করা হয়েছে, যেটা ওই দলের ছবি আগে কখনো দেখেনি। চার দলের তিনটার জন্য এটা ছিল একই নিয়মে শেখানো আরেকটা model, যার শেখার ছবিতে ওই দলের ছবি ছিল না।</p>
-<p>নামের সাথে যে % দেখায়, তা অ্যাপ কতটা নিশ্চিত তার হিসাব। রোগ কতটা বেশি, তার হিসাব না। অন্য দলের ছবিতে ৭০ থেকে ৭৯% দেখানো ১০০টা নামের ৮৫টা ঠিক ছিল, আর ৮০% বা তার বেশি দেখানো ১০০টার ৯২টা।</p>
-<p>তার আগে অ্যাপ দেখে, ছবিটা আদৌ শিম বা লাউয়ের কি না। অন্য গাছ, সবজি, প্রাকৃতিক দৃশ্য, আঁকা ছবি, মানুষ, প্রাণী, স্ক্রিনশট আর অন্য জিনিসের ২,০২৮টা ছবির ১,৯৮৯টা অ্যাপ ফিরিয়ে দিয়েছে। ভুল করে নাম দিয়েছে ২১টায়, তার ১৯টাই সাদা কাগজে রাখা অন্য গাছের একটা পাতার ছবি (এমন ছবি ছিল ২৩৮টা)। আমাদের ৫৯০টা পরীক্ষার ছবির ১টা আর অন্য দলের ৪৮টা ছবির ২টাও অ্যাপ ফিরিয়ে দিয়েছে।</p>
+<p>অন্তত ৮১% নিশ্চিত হলে তবেই অ্যাপ নাম বলে। সীমাটা অন্য দলের ছবি দেখেই ঠিক করা, যাতে সেখানে দেখানো প্রতি দশটা নামের নয়টা ঠিক হয়। প্রতিটা দলের ছবি এমন model দিয়ে পরীক্ষা করা হয়েছে, যেটা ওই দলের ছবি আগে কখনো দেখেনি। চার দলের তিনটার জন্য এটা ছিল একই নিয়মে শেখানো আরেকটা model, যার শেখার ছবিতে ওই দলের ছবি ছিল না।</p>
+<p>নামের সাথে যে % দেখায়, তা অ্যাপ কতটা নিশ্চিত তার হিসাব। রোগ কতটা বেশি, তার হিসাব না। অন্য দলের ছবিতে ৮১ থেকে ৮৯% দেখানো ১০০টা নামের ৭৫টা ঠিক ছিল, আর ৯০% বা তার বেশি দেখানো ১০০টার ৯৭টা। গাছের নাম আপনি বলে দিলে হিসাবটা ৮০ আর ৯৩। ২০৫টা ভুল নামের ১২৭টাতেই লাউয়ের ডাউনি মিলডিউকে ধূসর ছাতা রোগ বলেছে।</p>
+<p>তার আগে অ্যাপ দেখে, ছবিটা আদৌ শিম বা লাউয়ের কি না। অন্য গাছ, সবজি, প্রাকৃতিক দৃশ্য, আঁকা ছবি, মানুষ, প্রাণী, স্ক্রিনশট আর অন্য জিনিসের ২,০২৮টা ছবির ২,০০২টা অ্যাপ ফিরিয়ে দিয়েছে। ভুল করে নাম দিয়েছে ১৪টায়, তার ৫টা সাদা কাগজে রাখা অন্য গাছের একটা পাতার ছবি (এমন ছবি ছিল ২৩৮টা)। আমাদের ৫৯০টা পরীক্ষার ছবির ১টা আর যে দলের ছবি থেকে model কিছুই শেখেনি, তাদের ৬০০টা শিম পাতার ৪০টাও অ্যাপ ফিরিয়ে দিয়েছে। ওপরের ছকে এই ধাপটা ধরা নেই।</p>
 <p>শিম (ফল), লাউ (ফল), হ্যালো ব্লাইট আর ধূসর ছাতা রোগ অন্য দলের ছবি দিয়ে পরীক্ষা করা হয়নি।</p>
 <h2>রঙের মানে কী</h2>
 <p>ছবির নিচের দাগটা টানলে দেখা যায়, কোন জায়গাগুলো দেখে অ্যাপ এই উত্তর দিয়েছে (LayerCAM)। map-টা মোটা দাগের, মাত্র ৭ × ৭ ঘরের। উত্তর ঠিক হলেও পেছনের অংশ উজ্জ্বল দেখাতে পারে। তাই এটাকে ইঙ্গিত ধরুন, প্রমাণ নয়।</p>
