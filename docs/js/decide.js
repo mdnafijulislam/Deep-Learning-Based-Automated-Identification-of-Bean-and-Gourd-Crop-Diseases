@@ -4,7 +4,7 @@
 //   unknown   no class is probable enough
 //   ok        one class is recognised
 // Only "ok" shows a class with its symptoms and advice.
-import { CLASSES } from "./classes.js?v=289d780cdd3b";
+import { CLASSES } from "./classes.js?v=5961d9b4887b";
 
 /** Smallest probability at which a class is shown. Set by the rule of notebook 15 of the training code: on photos of other teams
     no more wrong names than with the model before (about 5 of 100 photos). */

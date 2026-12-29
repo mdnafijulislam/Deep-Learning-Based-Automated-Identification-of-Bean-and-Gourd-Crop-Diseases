@@ -1,9 +1,9 @@
-import { CLASSES, SOURCES } from "./classes.js?v=289d780cdd3b";
-import { TEXT, bnNum } from "./text.js?v=289d780cdd3b";
-import { modelSquare } from "./image.js?v=289d780cdd3b";
-import { makeReport } from "./report.js?v=289d780cdd3b";
+import { CLASSES, SOURCES } from "./classes.js?v=5961d9b4887b";
+import { TEXT, bnNum } from "./text.js?v=5961d9b4887b";
+import { modelSquare } from "./image.js?v=5961d9b4887b";
+import { makeReport } from "./report.js?v=5961d9b4887b";
 
-const VERSION = "289d780cdd3b";                       // written by webapp_tools/stamp.py, the same in every file
+const VERSION = "5961d9b4887b";                       // written by webapp_tools/stamp.py, the same in every file
 const $ = (id) => document.getElementById(id);
 const stored = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const asked = new URLSearchParams(location.search).get("lang");
@@ -12,6 +12,32 @@ let t = TEXT[lang];
 let progress = 0, state = "loading", startup = null, last = null, photo = null, crop = "", checking = false, jobs = 0, updated = false;
 const waiting = new Map();
 let report = null;                                         // the finished report of the result on the screen: { file, pages }
+
+// ---------------------------------------------------------------- install button
+// Chrome, Edge and Samsung Internet offer their own install window; elsewhere the button shows how to do it by hand.
+let offer = null;
+const hideInstall = () => { offer = null; $("install").hidden = true; };
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); offer = e; $("install").hidden = false; });
+addEventListener("appinstalled", hideInstall);
+if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) hideInstall();                          // this is the installed app
+navigator.getInstalledRelatedApps?.().then((apps) => { if (apps.length && !offer) hideInstall(); }).catch(() => {});   // it is on this phone already
+const device = () => {
+  const ua = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (/FBAN|FBAV|FB_IAB|Instagram|; wv\)/.test(ua)) return "inside";
+  return apple ? "iphone" : /Android/.test(ua) ? "android" : "computer";
+};
+$("install").onclick = async () => {
+  if (offer) {
+    const o = offer; offer = null;                         // the browser accepts one use of each offer and then sends a new one
+    try { o.prompt(); if ((await o.userChoice).outcome === "accepted") hideInstall(); return; } catch (e) { console.error(e); }
+  }
+  const d = device();
+  $("howtoSteps").innerHTML = t.howto[d].map((x) => `<li>${x}</li>`).join("");
+  $("howtoNote").textContent = t.installNote;
+  $("howto").showModal();
+};
+$("howtoClose").onclick = () => $("howto").close();
+$("howto").onclick = (e) => { if (e.target === $("howto")) $("howto").close(); };
 
 // ---------------------------------------------------------------- one version of every file
 let cleaning = false;
@@ -33,7 +59,7 @@ async function startClean(found) {
 }
 
 // ---------------------------------------------------------------- model worker
-const worker = new Worker(new URL("worker.js?v=289d780cdd3b", import.meta.url), { type: "module" });
+const worker = new Worker(new URL("worker.js?v=5961d9b4887b", import.meta.url), { type: "module" });
 worker.onmessage = ({ data }) => {
   if (data.version !== VERSION) return startClean(data.version);
   if (data.type === "progress") { progress = data.value; showLoad(); }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn" data-v="289d780cdd3b">
+<html lang="bn" data-v="5961d9b4887b">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preload" href="fonts/anek-bangla-bengali-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=289d780cdd3b">
+<link rel="stylesheet" href="app.css?v=5961d9b4887b">
 </head>
 <body>
 <header class="bar">
@@ -20,6 +20,7 @@
     <a href="#classes" data-t="navClasses"></a>
     <a href="#about" data-t="navAbout"></a>
   </nav>
+  <button id="install" type="button" data-t="install"></button>
   <button id="lang" type="button"></button>
 </header>
 
@@ -93,6 +94,13 @@
   </section>
 </main>
 
+<dialog id="howto" aria-labelledby="howtoTitle">
+  <h2 id="howtoTitle" data-t="installTitle"></h2>
+  <ol id="howtoSteps"></ol>
+  <p id="howtoNote"></p>
+  <button class="btn main" id="howtoClose" type="button" data-t="close"></button>
+</dialog>
+
 <dialog id="report" aria-labelledby="reportTitle">
   <div class="report-bar">
     <h2 id="reportTitle" data-t="zoom"></h2>
@@ -101,6 +109,6 @@
   </div>
   <div class="sheets" id="sheets"></div>
 </dialog>
-<script type="module" src="js/app.js?v=289d780cdd3b"></script>
+<script type="module" src="js/app.js?v=5961d9b4887b"></script>
 </body>
 </html>
