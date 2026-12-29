@@ -15,6 +15,7 @@ The folder `docs/` is a complete static website: no build step. (GitHub Pages ca
 | `js/classes.js` | The ten classes with symptoms, remedies, prevention and their sources |
 | `js/decide.js` | The rule for what the app says: a recognised class, “not recognised”, or “no bean or gourd found” |
 | `js/report.js` | The report as a PDF file, made in the browser |
+| `js/leaf.js` | Finds a leaf or fruit that is small on a plain surface and brings it closer |
 | `js/image.js` | Photo preparation, the same steps as in training |
 | `js/worker.js` | Loads and runs the model in the background |
 | `model/` | ConvNeXt-T (notebook 14 of the training code, seed 42) with LayerCAM and the bean-or-gourd check as one ONNX file, and its details |
@@ -23,7 +24,7 @@ The folder `docs/` is a complete static website: no build step. (GitHub Pages ca
 | `sw.js` | Keeps the app for use without internet and stores only files that belong to one version |
 
 `webapp_tools/` holds the export of the model (`export_onnx.py`), the training of the bean-or-gourd check (`scope_check.py`) and the checks and
-measurements in a real browser (`check_app.py`), with their results in `results/`.
+measurements in a real browser (`check_app.py`), with their results in `results/`. `small_plants.py` makes the photos for testing `js/leaf.js`.
 
 **After every change in `docs/`** run `python webapp_tools/stamp.py`. It gives all files the same version, so that a browser can never
 mix old files with new ones. `check_app.py update OLD_DOCS` tests this with a browser that still has an older version.

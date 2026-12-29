@@ -1,6 +1,6 @@
 image_id,label,state,app_pred,scope,app_confidence,notebook_pred,notebook_confidence
 Bacterial_Pathogen__0432d601aa9b,Bacterial_Pathogen,ok,Bacterial_Pathogen,5.518,0.91101,Bacterial_Pathogen,0.91144
-Bacterial_Pathogen__1ef6c14a268c,Bacterial_Pathogen,ok,Bacterial_Pathogen,4.883,0.88384,Bacterial_Pathogen,0.88219
+Bacterial_Pathogen__1ef6c14a268c,Bacterial_Pathogen,ok,Bacterial_Pathogen,4.766,0.89165,Bacterial_Pathogen,0.88219
 Bacterial_Pathogen__71c1f0812ac7,Bacterial_Pathogen,ok,Bacterial_Pathogen,5.573,0.91882,Bacterial_Pathogen,0.91846
 Bacterial_Pathogen__f00533e1cd47,Bacterial_Pathogen,ok,Bacterial_Pathogen,6.113,0.94244,Bacterial_Pathogen,0.94271
 Bacterial_Pathogen__12a89cb860eb,Bacterial_Pathogen,ok,Bacterial_Pathogen,6.373,0.94212,Bacterial_Pathogen,0.94148
@@ -176,7 +176,7 @@ Bean_Healthy__01ae51289887,Bean_Healthy,ok,Bean_Healthy,4.676,0.91688,Bean_Healt
 Bean_Healthy__aff85c940297,Bean_Healthy,ok,Bean_Healthy,5.509,0.93266,Bean_Healthy,0.9333
 Bean_Healthy__c3890fc06df8,Bean_Healthy,ok,Bean_Healthy,6.01,0.90354,Bean_Healthy,0.90488
 Bean_Healthy__f02967643938,Bean_Healthy,ok,Bean_Healthy,6.293,0.93284,Bean_Healthy,0.93494
-Bean_Healthy__3540614b2d79,Bean_Healthy,ok,Bean_Healthy,3.074,0.94651,Bean_Healthy,0.94676
+Bean_Healthy__3540614b2d79,Bean_Healthy,ok,Bean_Healthy,3.814,0.92816,Bean_Healthy,0.94676
 Bean_Healthy__acaf608b927f,Bean_Healthy,ok,Bean_Healthy,6.29,0.89242,Bean_Healthy,0.89536
 Bean_Healthy__7b43f14581f3,Bean_Healthy,ok,Bean_Healthy,7.919,0.90444,Bean_Healthy,0.90501
 Bean_Healthy__e68368b45ee6,Bean_Healthy,ok,Bean_Healthy,6.111,0.92491,Bean_Healthy,0.92634

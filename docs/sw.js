@@ -1,18 +1,19 @@
 // Keeps the app's own files for use without internet. The model and the runtime are stored by js/worker.js.
 // VERSION and FILES (path: SHA-256) are written by webapp_tools/stamp.py. Run it after every change in docs/.
-const VERSION = "c56b8dcd96de", NAME = `agrovision-app-${VERSION}`;
+const VERSION = "4c411f841350", NAME = `agrovision-app-${VERSION}`;
 const FILES = {
-  "./": "8e25715b28e64d7a341a9061e576dc500d041e84f963f5fb253e6ceb4ac1ec3f",
-  "app.css?v=c56b8dcd96de": "da2e51f58c46674e96f0d65c5d994786c47a0f8e71520d2a712a76a6ff6413bb",
-  "js/app.js?v=c56b8dcd96de": "9f9cb6029470b3fe3e6f95c1706819459f525d95e09822ae04a75f0658a64a2c",
-  "js/classes.js?v=c56b8dcd96de": "e29a1279dba6c4b1c0fcbe668493ae6821109261c8fbeeda9d2d2f0435cc1d06",
-  "js/text.js?v=c56b8dcd96de": "012c7de9e27004c597e34bebcb2eca676599a519e916dd7f0bb0f3557aeb25a8",
-  "js/image.js?v=c56b8dcd96de": "7b8ff8b94d341c41b389a9f773bf7e63727ef36e5d5ea2389d1dfee8373f38fe",
-  "js/decide.js?v=c56b8dcd96de": "e5a3a56c7676245b2ba5c01f10e18ff7a8f67160d96c3a1c2467c7080196b262",
-  "js/report.js?v=c56b8dcd96de": "e7e721daaa7638be8038e059439f0c5412875e037a14118c1e54164324adc13b",
-  "js/worker.js?v=c56b8dcd96de": "dd46bebcfd9b66d84c14734c0a52264999253bb4027c094aa2dfa5b9818644ea",
-  "model/model.json?v=c56b8dcd96de": "50a23378f0bee9f66bb99485f507ba36b91d6b1f632813816998b77821945d3a",
-  "vendor/ort.wasm.min.mjs?v=c56b8dcd96de": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234",
+  "./": "723ab239197c810aff4e255a92d050b117c35f6e17b531c6b893f35933b7f8ee",
+  "app.css?v=4c411f841350": "da2e51f58c46674e96f0d65c5d994786c47a0f8e71520d2a712a76a6ff6413bb",
+  "js/app.js?v=4c411f841350": "27e0c9203b0fd1e69da6b5d0604534c13ef3ba4392002e80a69345cf6dc3341b",
+  "js/classes.js?v=4c411f841350": "e29a1279dba6c4b1c0fcbe668493ae6821109261c8fbeeda9d2d2f0435cc1d06",
+  "js/text.js?v=4c411f841350": "97033ef523cd33e99c0afa82fa2bb2570cbf89bed8023dfe5ee6cd830d0d1938",
+  "js/image.js?v=4c411f841350": "5cafa587e42184b3800bc45fc4b91c88c0273fb9dc4084e41fe3a9dc8c735dc8",
+  "js/decide.js?v=4c411f841350": "f685010b373e6fcaa4c5b254c26b6662a9157cd04e917423d0a9c09a89c13569",
+  "js/leaf.js?v=4c411f841350": "749d08f9b33121a2979bd2d5fbe70f1b892a65592b7113175bdb3c13ef1314f7",
+  "js/report.js?v=4c411f841350": "e7e721daaa7638be8038e059439f0c5412875e037a14118c1e54164324adc13b",
+  "js/worker.js?v=4c411f841350": "653ae0830ccad5da784104f93e6a7217e1d04b8475a828a4ca1b96d7a9acb163",
+  "model/model.json?v=4c411f841350": "50a23378f0bee9f66bb99485f507ba36b91d6b1f632813816998b77821945d3a",
+  "vendor/ort.wasm.min.mjs?v=4c411f841350": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234",
   "manifest.webmanifest": "23fdadeb8fd6bc41f5784db7ed128199587848635d7c5b680fd65875fa34612c",
   "vendor/ort-wasm-simd-threaded.mjs": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
   "icons/icon-192.png": "5641b77e619d09faabbc03d50e5e6b4625b36536d97540995411a677911e2f4f",
